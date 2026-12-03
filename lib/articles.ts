@@ -32,6 +32,57 @@ export type Article = {
 // date de publication, mise à la une.
 export const articles: Article[] = [
   {
+    "slug": "consignes-pedagogiques-accessibles-formateurs",
+    "title": "Votre consigne est-elle compréhensible ou faut-il recruter un archéologue ?",
+    "category": "Gestion quotidienne",
+    "excerpt": "Découvrez sept astuces concrètes pour rédiger des consignes pédagogiques claires, accessibles et efficaces, sans diminuer les exigences de vos formations.",
+    "publishedAt": "2026-12-03",
+    "coverImage": "/plum.png",
+    "coverAlt": "Plume de la Gazette Selen sur parchemin",
+    "featured": true,
+    "readingTime": "5 min",
+    "introduction": "Vous avez préparé votre formation avec amour. Vos supports sont magnifiques, votre café est chaud et votre premier exercice est prêt.\n\nPuis vient cette question :\n\n« Mais concrètement, on doit faire quoi ? »\n\nVous venez de découvrir qu'entre ce que le formateur pense avoir expliqué et ce que l'apprenant a compris, il existe parfois un continent entier.\n\nLe 3 décembre marque la Journée internationale des personnes handicapées. L'édition 2026 souligne également les vingt ans de l'adoption de la Convention des Nations Unies relative aux droits des personnes handicapées.\n\nL'occasion de réfléchir à une question très concrète : comment rendre nos consignes pédagogiques plus accessibles, sans appauvrir nos formations ?",
+    "sections": [
+      {
+        "title": "1. Enterrez les consignes à rallonge",
+        "body": "« Après avoir pris connaissance des différents éléments précédemment abordés, vous procéderez à une analyse permettant de mettre en évidence les principaux axes d'amélioration. »\n\nQuelqu'un a visiblement kidnappé le verbe d'action.\n\nEssayez plutôt :\n\n- Lisez le document.\n- Identifiez trois problèmes.\n- Proposez une solution pour chacun.\n\nLa difficulté doit résider dans l'exercice, pas dans le déchiffrage de sa consigne.\n\n**L'astuce de Plum' :** commencez chaque étape par un verbe d'action et séparez les tâches successives."
+      },
+      {
+        "title": "2. Donnez une destination, pas seulement un itinéraire",
+        "body": "Vous demandez à vos apprenants de travailler sur une étude de cas. Très bien. Mais doivent-ils produire un tableau, une présentation, une réponse écrite ou une démonstration ?\n\nPrécisez le résultat attendu avant de lancer l'activité.\n\nPar exemple :\n\n« À la fin des vingt minutes, vous aurez produit un tableau comportant trois problèmes, leurs conséquences et vos propositions. »\n\nVotre apprenant sait désormais où il va. Ce qui constitue généralement un avantage lorsqu'on souhaite qu'il arrive quelque part."
+      },
+      {
+        "title": "3. Arrêtez de demander uniquement « Vous avez compris ? »",
+        "body": "Cette question obtient souvent un magnifique concert de « oui ».\n\nCertains ont compris. D'autres pensent avoir compris. D'autres encore souhaitent simplement éviter de ralentir le groupe.\n\nDemandez plutôt à une personne volontaire de reformuler la première étape avec ses propres mots.\n\nVous pouvez également proposer un exemple de démarrage ou demander à chacun d'identifier le document dont il aura besoin.\n\nL'objectif n'est pas de piéger quelqu'un, mais de vérifier que votre explication permet réellement de commencer."
+      },
+      {
+        "title": "4. Prévoyez une deuxième porte d'entrée",
+        "body": "Une consigne uniquement orale peut être difficile à retrouver. Une consigne exclusivement écrite peut également constituer un obstacle.\n\nLorsque c'est possible, combinez plusieurs moyens de transmission :\n\n- Une explication orale.\n- Une version écrite structurée.\n- Un exemple concret du résultat attendu.\n\nVeillez à ce que ces versions transmettent les mêmes informations.\n\nAttention cependant : multiplier les formats ne garantit pas, à lui seul, une accessibilité adaptée à tous. Les besoins individuels doivent pouvoir être exprimés et pris en compte."
+      },
+      {
+        "title": "5. Faites la différence entre autonomie et abandon",
+        "body": "« Vous avez tout dans le document. »\n\nCette phrase n'est pas toujours une méthode pédagogique. Parfois, c'est simplement une disparition du formateur derrière un fichier PDF.\n\nPrécisez les ressources utilisables, les modalités d'aide et le moment où vous serez disponible pour répondre aux questions.\n\nDans une formation à distance, indiquez également comment demander de l'aide et dans quel délai une réponse peut raisonnablement être attendue.\n\nL'autonomie se construit. Elle ne se décrète pas."
+      },
+      {
+        "title": "6. Ne confondez pas simplification et baisse des exigences",
+        "body": "Une consigne claire ne rend pas nécessairement l'exercice plus facile.\n\nDemander de construire un budget prévisionnel reste exigeant, même lorsque les instructions sont parfaitement compréhensibles.\n\nEn revanche, ajouter un vocabulaire inutilement complexe peut introduire une difficulté sans rapport avec la compétence recherchée.\n\nDans les parcours certifiants et les CFA, conservez les exigences du référentiel applicable et vérifiez les modalités d'aménagement autorisées.\n\nOn peut faciliter l'accès à une tâche sans supprimer ce qu'elle doit permettre d'apprendre ou d'évaluer."
+      },
+      {
+        "title": "7. Créez votre carte de consigne réutilisable",
+        "body": "Avant votre prochaine formation, préparez un modèle comportant ces six informations.\n\n| Information | Exemple |\n|---|---|\n| Mission | Analyser une réclamation client |\n| Ressources | Courriel fictif et fiche méthode |\n| Étapes | Identifier, analyser, proposer |\n| Durée indicative | 15 minutes |\n| Résultat attendu | Une proposition de réponse argumentée |\n| Aide disponible | Fiche méthode et questions au formateur |\n\nAdaptez ensuite cette carte à vos différents exercices.\n\nVous n'avez pas besoin d'un nouvel abonnement, d'une plateforme révolutionnaire ou d'un comité de pilotage composé de douze personnes.\n\nUne page suffit pour commencer."
+      },
+      {
+        "title": "Le défi Selen : une consigne, deux lecteurs, dix minutes",
+        "body": "Choisissez un exercice que vous utilisez régulièrement.\n\nRelisez sa consigne en vérifiant les six informations de la carte. Faites-la ensuite lire, si possible, à deux personnes volontaires qui ne connaissent pas l'exercice.\n\nDemandez-leur ce qu'elles feraient en premier et ce qu'elles pensent devoir produire.\n\nSi leurs réponses diffèrent fortement, vous avez probablement trouvé quelque chose à améliorer.\n\nLorsque vous recueillez les retours des apprenants, utilisez-les pour adapter vos pratiques, sans leur demander de révéler des informations personnelles ou médicales inutiles."
+      },
+      {
+        "title": "Et après le 3 décembre ?",
+        "body": "L'inclusion ne devrait pas disparaître du calendrier le 4 décembre au matin.\n\nLes méthodes proposées ici sont des pistes pédagogiques, et non une liste exhaustive d'obligations réglementaires ou une garantie de conformité Qualiopi.\n\nLe véritable objectif reste de permettre à chacun de comprendre la tâche, d'accéder aux ressources nécessaires et de développer ses compétences dans des conditions adaptées.\n\nUne bonne consigne ne devrait jamais nécessiter un diplôme supplémentaire pour être comprise.\n\n**Sources officielles**\n\n- Nations Unies, Journée internationale des personnes handicapées, édition du 3 décembre 2026 : https://www.un.org/en/observances/day-of-persons-with-disabilities\n- Nations Unies, historique de la journée internationale instaurée en 1992 : https://www.un.org/en/observances/day-of-persons-with-disabilities/background"
+      }
+    ],
+    "conclusion": "Transparence éditoriale : article préparé avec assistance IA et publication validée par Selen Éditions le 3 décembre 2026."
+  },
+  {
     "slug": "escape-game-objectifs-pedagogiques-evaluation",
     "title": "Escape game pédagogique : mais où est passée la compétence ?",
     "category": "Gestion quotidienne",
