@@ -7,6 +7,14 @@ type ArticleRouteProps = {
   params: Promise<{ slug: string }>;
 };
 
+// Build the same public routes that the Gazette index advertises. Other slugs
+// should be rejected before rendering, with an actual HTTP 404.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return articles.map(({ slug }) => ({ slug }));
+}
+
 async function getPublishedArticle(params: ArticleRouteProps["params"]) {
   const { slug } = await params;
   // Only serve the public catalog used by the Gazette index, never draft files.
