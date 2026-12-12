@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 const SIGNATURE_HEIGHT = 210;
 const CONSENT_TEXT = "Je confirme ma présence pour ce créneau de formation et j’accepte que ma signature électronique, la date et l’heure de signature ainsi que les éléments techniques de preuve soient conservés dans le dossier de formation.";
 type Json = Record<string, any>;
-type Props = { role: string; token: string; slotId: string };
+type Props = { role: string; token: string; slotId: string; scoped?: boolean };
 
-export default function LateAttendanceForm({ role, token, slotId }: Props) {
+export default function LateAttendanceForm({ role, token, slotId, scoped = false }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
   const drawn = useRef(false);
@@ -16,13 +16,19 @@ export default function LateAttendanceForm({ role, token, slotId }: Props) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [signInRequired, setSignInRequired] = useState(false);
 
+  const scopedEndpoint = `/api/daily-attendance-recovery/${encodeURIComponent(token)}`;
   useEffect(() => {
-    fetch(`/api/daily-portal/${token}/attendance`, { cache: "no-store" })
+    let cancelled = false;
+    fetch(scoped ? scopedEndpoint : `/api/daily-portal/${token}/attendance`, { cache: "no-store" })
       .then(async (response) => ({ response, body: await response.json().catch(() => ({})) }))
       .then(({ response, body }) => {
+        if (cancelled) return;
+        setSignInRequired(scoped && response.status === 401);
         if (!response.ok) throw new Error(body.error ?? "Créneau indisponible.");
-        const found = (body.slots ?? []).find((item: Json) => item.id === slotId);
+        const entries: Json[] = Array.isArray(body.slots) ? body.slots : [];
+        const found = scoped ? entries.length === 1 ? entries[0] : undefined : entries.find((item) => item.id === slotId);
         if (!found) throw new Error("Créneau introuvable dans cette session.");
         const record = (found.attendance ?? [])[0];
         if (found.phase !== "closed") throw new Error("Ce créneau n’est pas encore terminé.");
@@ -30,8 +36,9 @@ export default function LateAttendanceForm({ role, token, slotId }: Props) {
         if (record?.status && record.status !== "pending") throw new Error("Ce créneau possède déjà un statut de présence qui doit être vérifié par l’organisme.");
         if (record?.reviewState === "awaiting_validation") throw new Error("Votre régularisation est déjà en attente de validation par l’organisme.");
         setSlot(found);
-      }).catch((cause) => setError(cause instanceof Error ? cause.message : "Créneau indisponible."));
-  }, [slotId, token]);
+      }).catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : "Créneau indisponible."); });
+    return () => { cancelled = true; };
+  }, [scoped, scopedEndpoint, slotId, token]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -92,10 +99,10 @@ export default function LateAttendanceForm({ role, token, slotId }: Props) {
     setSaving(true);
     setError("");
     setNotice("");
-    const response = await fetch(`/api/daily-portal/${token}/late-attendance`, {
+    const response = await fetch(scoped ? scopedEndpoint : `/api/daily-portal/${token}/late-attendance`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slot_id: slotId, consent: true, signature_data: canvasRef.current.toDataURL("image/png") }),
+      body: JSON.stringify({ slot_id: scoped ? slot?.id : slotId, consent: true, signature_data: canvasRef.current.toDataURL("image/png") }),
     });
     const body = await response.json().catch(() => ({}));
     setSaving(false);
@@ -104,10 +111,11 @@ export default function LateAttendanceForm({ role, token, slotId }: Props) {
   }
 
   return <main style={{ maxWidth: 700, margin: "0 auto", padding: "2rem 1rem 5rem", color: "var(--ink)" }}>
-    <a href={`/daily/portail/${role}/${token}/presence`} style={{ color: "var(--rust)", fontWeight: 800, textDecoration: "none" }}>← Retour aux présences</a>
+    {!scoped ? <a href={`/daily/portail/${role}/${token}/presence`} style={{ color: "var(--rust)", fontWeight: 800, textDecoration: "none" }}>← Retour aux présences</a> : null}
     <h1>Régulariser un émargement oublié</h1>
     <p style={{ color: "var(--ink-soft)", lineHeight: 1.6 }}>Cette régularisation ne modifie ni la date du créneau ni l’historique de la session. La preuve enregistrera l’heure exacte à laquelle vous signez maintenant.</p>
     {error ? <p role="alert" style={{ padding: 12, border: "1px solid #a64" }}>{error}</p> : null}
+    {signInRequired ? <p><a href="/client/login" target="_blank" rel="noopener noreferrer">Se connecter avec mon adresse apprenant</a>, puis revenir ici et <button type="button" onClick={() => window.location.reload()}>recharger la page</button>.</p> : null}
     {notice ? <p style={{ padding: 12, border: "1px solid #7a8" }}>{notice}</p> : null}
     {slot && !notice ? <section style={{ padding: 16, border: "1px solid var(--sepia-mid)", background: "var(--paper)" }}>
       <p><strong>Créneau concerné :</strong> {new Date(`${slot.date}T12:00:00`).toLocaleDateString("fr-FR")} · {String(slot.startsAt).slice(0,5)} à {String(slot.endsAt).slice(0,5)}</p>
@@ -119,3 +127,4 @@ export default function LateAttendanceForm({ role, token, slotId }: Props) {
     </section> : null}
   </main>;
 }
+
