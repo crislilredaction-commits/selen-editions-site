@@ -12,3 +12,18 @@
 4. Recetter les deux rôles en préproduction avec des comptes et des envois simulés, notamment la perte d’affectation et le retour après connexion. Ne passer en exécution réelle qu’après validation des messages, des destinataires et de l’activation ; expéditeur Selen exclusivement.
 
 Aucune modification de la route d’automatisation existante, de la base ni du planificateur n’est incluse dans ce lot.
+
+## Simulation sur lectures canoniques
+
+`simulateDailyAttendanceFromSnapshot` utilise les formes des lignes de
+`daily_sessions`, `daily_attendance_slots`, `daily_session_enrolments`,
+`daily_attendance_records` et `daily_documents`. Le lot est testé avec des
+instantanés fictifs uniquement : pas de requête à la base, ni de branchement
+sur une route ou un planificateur. Le résultat est un booléen, jamais un lien
+personnel. Le raccordement futur devra fournir les lectures complètes,
+l'identité et l'accès vérifiés, la pause, la cadence et l'état de réservation.
+
+La simulation exige une session prête et un créneau ouvert, une affectation formateur ou une
+inscription confirmée et un accès apprenant correspondant à la même
+personne. Une preuve existante ou ambiguë bloque la relance ; une lecture
+indisponible ne doit jamais être convertie en liste vide.
