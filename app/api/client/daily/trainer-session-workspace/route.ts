@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { dailyPedagogicalLink } from "@/lib/dailyPedagogicalResource";
 import { recordDailyTrainerPersonalSignature } from "@/lib/server/dailyTrainerPersonalSignature";
 import { refreshDailyEndEvaluationsChecklist, tryEnsureDailyPosttrainingDocuments } from "@/lib/server/dailyEndEvaluationLifecycle";
 import { refreshDailyAttendanceChecklist } from "@/lib/server/dailyAttendanceChecklist";
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
     context.admin.from("daily_session_enrolments").select("id,learner_id,status,daily_learners(id,first_name,last_name,email)").eq("organisation_id", context.orgId).eq("session_id", sessionId).not("status", "in", "(cancelled,declined,abandoned)"),
     context.admin.from("daily_attendance_slots").select("*").eq("organisation_id", context.orgId).eq("session_id", sessionId).neq("status", "cancelled").order("slot_date").order("starts_at"),
     context.admin.from("daily_attendance_records").select("id,slot_id,enrolment_id,status,signed_at,evidence_metadata").eq("organisation_id", context.orgId).eq("session_id", sessionId),
-    context.admin.from("daily_documents").select("id,document_type,logical_name,mime_type,created_at,metadata,enrolment_id,status,version").eq("organisation_id", context.orgId).eq("session_id", sessionId).eq("is_current", true).neq("status", "archived").in("document_type", ["trainer_resource", "attendance_paper_evidence", "learning_assessment_evidence"]).order("created_at", { ascending: false }),
+    context.admin.from("daily_documents").select("id,document_type,logical_name,mime_type,created_at,metadata,enrolment_id,status,version").eq("organisation_id", context.orgId).eq("session_id", sessionId).eq("is_current", true).neq("status", "archived").in("document_type", ["trainer_resource", "attendance_paper_evidence", "learning_assessment_evidence", "positioning_evidence"]).order("created_at", { ascending: false }),
   ]);
   const error = enrolmentsResult.error ?? slotsResult.error ?? recordsResult.error ?? documentsResult.error;
   if (error) return trainerPrivateJson({ error: "Lecture de l’espace formateur temporairement indisponible." }, { status: 503 });
@@ -47,16 +48,41 @@ export async function POST(request: Request) {
   const enrolmentId = text(formData.get("enrolment_id")) || null;
   const slotId = text(formData.get("slot_id")) || null;
   const requestId = text(formData.get("request_id"));
-  const file = formData.get("file");
+  let file = formData.get("file");
   if (!sessionId) return NextResponse.json({ error: "Session requise." }, { status: 400 });
   let session: Awaited<ReturnType<typeof getAssignedDailyTrainerSession>>;
   try { session = await getAssignedDailyTrainerSession(context, sessionId); }
   catch { return NextResponse.json({ error: "Impossible de vérifier l’affectation de cette session." }, { status: 500 }); }
   if (!session) return NextResponse.json({ error: "Session non affectée à ce formateur." }, { status: 404 });
-  if (!["resource", "attendance_paper", "external_evaluation"].includes(kind)) return NextResponse.json({ error: "Type d’import invalide." }, { status: 400 });
+  if (!["resource", "attendance_paper", "external_evaluation", "external_positioning"].includes(kind)) return NextResponse.json({ error: "Type d’import invalide." }, { status: 400 });
+  const resourceFormat = kind === "resource" ? text(formData.get("resource_format")) || "file" : "file";
+  if (!["file", "link", "text"].includes(resourceFormat)) return NextResponse.json({ error: "Type de ressource invalide." }, { status: 400 });
+  let resourceContent: { resource_format: "link"; resource_url: string } | { resource_format: "text"; resource_text: string } | null = null;
+  if (resourceFormat !== "file") {
+    const title = text(formData.get("title"));
+    if (!title || title.length > 150) return NextResponse.json({ error: "Un titre de 150 caractères maximum est requis." }, { status: 400 });
+    const content = text(formData.get("resource_content"));
+    if (resourceFormat === "link") {
+      const url = dailyPedagogicalLink(content);
+      if (!url) return NextResponse.json({ error: "Saisissez un lien HTTPS valide." }, { status: 400 });
+      resourceContent = { resource_format: "link", resource_url: url };
+    } else {
+      if (!content || content.length > 8000) return NextResponse.json({ error: "Le texte doit contenir entre 1 et 8 000 caractères." }, { status: 400 });
+      resourceContent = { resource_format: "text", resource_text: content };
+    }
+    file = new File([resourceContent.resource_format === "link" ? resourceContent.resource_url : resourceContent.resource_text],
+      resourceFormat === "link" ? "lien.txt" : "ressource.txt", { type: "text/plain" });
+  }
   if (!(file instanceof File) || !file.size || file.size > 25 * 1024 * 1024) return NextResponse.json({ error: "Fichier requis, 25 Mo maximum." }, { status: 400 });
   const allowed = ["application/pdf", "image/png", "image/jpeg", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/msword"];
-  if (!allowed.includes(file.type)) return NextResponse.json({ error: "Format autorisé : PDF, image ou Word." }, { status: 400 });
+  const proofTypes = ["application/pdf", "image/png", "image/jpeg"];
+  const slideTypes = ["application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation"];
+  if (kind === "resource") allowed.push(...slideTypes);
+  if (resourceContent) allowed.push("text/plain");
+  if (!(kind === "external_positioning" ? proofTypes : allowed).includes(file.type)) return NextResponse.json({
+    error: kind === "resource" ? "Format autorisé : PDF, image, Word ou PowerPoint." :
+      kind === "external_positioning" ? "Format autorisé : PDF, PNG ou JPEG." : "Format autorisé : PDF, image ou Word.",
+  }, { status: 400 });
   if (kind === "external_evaluation" && !UUID_PATTERN.test(requestId)) return NextResponse.json({ error: "Identifiant de tentative invalide." }, { status: 400 });
 
   const availableFromRaw = text(formData.get("available_from"));
@@ -80,6 +106,9 @@ export async function POST(request: Request) {
     slot = data;
   }
   if (kind === "attendance_paper" && (!enrolment || !slot)) return NextResponse.json({ error: "Apprenant et créneau requis pour une preuve papier." }, { status: 400 });
+  if (kind === "external_positioning" && (!enrolment || slotId || session.status === "archived")) {
+    return NextResponse.json({ error: "Choisissez un apprenant de cette session non archivée, sans créneau d’émargement." }, { status: 400 });
+  }
   if (kind === "external_evaluation" && !enrolment) return NextResponse.json({ error: "Apprenant requis pour une évaluation externe." }, { status: 400 });
   // A paper proof must not replace a signed or validated attendance record.
   // Check before uploading and enforce the same guard on the final update.
@@ -103,8 +132,19 @@ export async function POST(request: Request) {
   if (acquisitionLevel && !ACQUISITION_OUTCOME[acquisitionLevel]) return NextResponse.json({ error: "Niveau d’acquisition invalide." }, { status: 400 });
   if (kind === "external_evaluation" && !acquisitionLevel) return NextResponse.json({ error: "Niveau d’acquisition requis pour une évaluation externe." }, { status: 400 });
 
-  const documentType = kind === "resource" ? "trainer_resource" : kind === "attendance_paper" ? "attendance_paper_evidence" : "learning_assessment_evidence";
+  const documentType = kind === "resource" ? "trainer_resource" : kind === "attendance_paper" ? "attendance_paper_evidence" : kind === "external_positioning" ? "positioning_evidence" : "learning_assessment_evidence";
   const bytes = new Uint8Array(await file.arrayBuffer());
+  if (kind === "external_positioning" || slideTypes.includes(file.type)) {
+    const prefix = (signature: number[]) => signature.every((byte, index) => byte === bytes[index]);
+    const expected: Record<string, number[]> = {
+      "application/pdf": [37, 80, 68, 70, 45],
+      "image/png": [137, 80, 78, 71, 13, 10, 26, 10],
+      "image/jpeg": [255, 216, 255],
+      "application/vnd.ms-powerpoint": [208, 207, 17, 224, 161, 177, 26, 225],
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation": [80, 75, 3, 4],
+    };
+    if (!prefix(expected[file.type])) return NextResponse.json({ error: "Le contenu ne correspond pas au format du fichier." }, { status: 400 });
+  }
   const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))).map((byte) => byte.toString(16).padStart(2, "0")).join("");
   if (kind === "external_evaluation") {
     const { data: replay } = await context.admin.from("daily_documents").select("id,organisation_id,session_id,enrolment_id,document_type,sha256").eq("id", requestId).maybeSingle();
@@ -130,7 +170,7 @@ export async function POST(request: Request) {
   const { error: uploadError } = await context.admin.storage.from("documents").upload(storagePath, bytes, { contentType: file.type, upsert: false });
   if (uploadError) return NextResponse.json({ error: uploadError.message }, { status: 500 });
 
-  const metadata = { source: "trainer_workspace", trainer_profile_id: context.trainerId, trainer_name: context.trainerName, available_from: kind === "resource" ? (availableFrom?.toISOString() ?? new Date().toISOString()) : null, slot_id: slotId, slot, comment: note || null, score_20: score, acquisition_level: acquisitionLevel };
+  const metadata = { ...resourceContent, source: "trainer_workspace", trainer_profile_id: context.trainerId, trainer_name: context.trainerName, available_from: kind === "resource" ? (availableFrom?.toISOString() ?? new Date().toISOString()) : null, slot_id: slotId, slot, comment: note || null, score_20: score, acquisition_level: acquisitionLevel };
   const now = new Date().toISOString();
   let document: { id: string } | null = null;
   let documentError: { message: string } | null = null;

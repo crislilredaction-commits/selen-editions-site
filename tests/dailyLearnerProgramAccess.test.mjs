@@ -112,9 +112,13 @@ async function render(name,{available=true,role='apprenant',resourceFailure=fals
   const state=[], effects=[]; let cursor=0;
   const portal={access:{portalType:role==='entreprise'?'enterprise':'learner'},session:{start_date:'2099-01-01',end_date:'2099-01-02'},enrolment:{},...(available?{publicProgramPdfUrl:url}:{})};
   const roles=loadTypeScript('lib/daily/portalRoleConfig.ts');
+  const resourceDetails=loadTypeScript('components/daily/DailyTrainerResourceDetails.tsx',{
+    'react/jsx-runtime':{jsx,jsxs:jsx}, '@/lib/dailyPedagogicalResource':loadTypeScript('lib/dailyPedagogicalResource.ts'),
+  });
   const {default:Component}=loadTypeScript(`components/daily/${name}.tsx`,{
     react:{useState(initial){const i=cursor++;if(!(i in state))state[i]=initial;return [state[i],v=>{state[i]=v;}];},useEffect(fn){effects.push(fn);},useMemo:fn=>fn()},
     'react/jsx-runtime':{jsx,jsxs:jsx}, '@/lib/daily/portalRoleConfig':roles,
+    '@/components/daily/DailyTrainerResourceDetails':{__esModule:true,...resourceDetails},
   },{AbortController,fetch:async(path)=>{if(path.endsWith('/resources')){if(resourceFailure==='reject')throw new Error('Private resources unavailable');return {ok:!resourceFailure,json:async()=>({documents:docs})};}assert.equal(path,'/api/daily-portal/portal-secret');return {ok:true,json:async()=>portal};}});
   Component({role,token:'portal-secret'}); effects[0]();await new Promise(resolve=>setImmediate(resolve));cursor=0;
   if(name==='LearnerPhaseNavigation')state[2]=selected;
