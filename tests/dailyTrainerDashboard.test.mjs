@@ -54,6 +54,7 @@ test("le vrai composant charge les sessions personnelles sans détails apprenant
         useState(initial) { const i = index++; if (!(i in state)) state[i] = initial; return [state[i], value => state[i] = value]; },
       },
       "next/link": { default: () => null },
+      "@/components/daily/DailySessionQualityReport": { DailySessionQualityReport: () => null },
       "@/components/ui/LoadingMascot": { default: () => null },
       "@/components/AgentAssistanceBanner": {
         withAssistanceToken: path => path,

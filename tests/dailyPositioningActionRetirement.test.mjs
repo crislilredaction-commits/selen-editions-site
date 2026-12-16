@@ -12,7 +12,7 @@ function fixture({positioning='completed',prerequisites='met',enrolmentStatus='p
   const admin={from(table){
     assert.ok(Object.hasOwn(rows,table),`Unexpected table ${table}`);reads.push(table);
     const filters=[];let single=false,rangeStart=null,rangeEnd=null;
-    const query={select(){return query},eq(k,v){filters.push(row=>row[k]===v);return query},neq(k,v){filters.push(row=>row[k]!==v);return query},in(k,v){filters.push(row=>v.includes(row[k]));return query},not(k,op,value){if(op==='is'){filters.push(row=>value===null?row[k]!=null:row[k]!==value)}else{assert.equal(op,'in');const values=value.slice(1,-1).split(',');filters.push(row=>!values.includes(row[k]))}return query},gte(k,v){filters.push(row=>row[k]>=v);return query},lt(k,v){filters.push(row=>row[k]<v);return query},lte(k,v){filters.push(row=>row[k]<=v);return query},order(){return query},limit(){return query},range(start,end){rangeStart=start;rangeEnd=end;return query},maybeSingle(){single=true;return query},then(resolve,reject){let data=rows[table].filter(row=>filters.every(predicate=>predicate(row)));if(rangeStart!==null&&rangeEnd!==null)data=data.slice(rangeStart,rangeEnd+1);return Promise.resolve({data:single?data[0]??null:data,error:null}).then(resolve,reject)}};
+    const query={select(){return query},eq(k,v){filters.push(row=>row[k]===v);return query},neq(k,v){filters.push(row=>row[k]!==v);return query},or(expression){assert.equal(table,'daily_quality_actions');assert.equal(expression,'source_type.is.null,source_type.neq.session_quality_report');filters.push(row=>row.source_type!=='session_quality_report');return query},in(k,v){filters.push(row=>v.includes(row[k]));return query},not(k,op,value){if(op==='is'){filters.push(row=>value===null?row[k]!=null:row[k]!==value)}else{assert.equal(op,'in');const values=value.slice(1,-1).split(',');filters.push(row=>!values.includes(row[k]))}return query},gte(k,v){filters.push(row=>row[k]>=v);return query},lt(k,v){filters.push(row=>row[k]<v);return query},lte(k,v){filters.push(row=>row[k]<=v);return query},order(){return query},limit(){return query},range(start,end){rangeStart=start;rangeEnd=end;return query},maybeSingle(){single=true;return query},then(resolve,reject){let data=rows[table].filter(row=>filters.every(predicate=>predicate(row)));if(rangeStart!==null&&rangeEnd!==null)data=data.slice(rangeStart,rangeEnd+1);return Promise.resolve({data:single?data[0]??null:data,error:null}).then(resolve,reject)}};
     return query;
   }};
   const completion=harness().load('lib/server/dailySessionCompletion.ts');
@@ -57,4 +57,19 @@ test('closed enrolments and archived sessions do not create positioning actions'
 });
 test('unauthorized OF reads are refused before any table read',async()=>{
   const f=fixture({forbidden:true});assert.equal((await f.get()).status,403);assert.equal(f.reads.length,0);
+});
+
+test('private session reports stay out of general actions; existing quality items still appear',async()=>{
+  const f=fixture();
+  f.rows.daily_onboarding[0].quality_tracking_enabled=true;
+  const item={organisation_id:'org-own',session_id:null,status:'open',category:'improvement',updated_at:new Date().toISOString()};
+  f.rows.daily_quality_actions.push(
+    {...item,id:'historical',source_type:null,title:'Amélioration classique'},
+    {...item,id:'private',source_type:'session_quality_report',title:'Signalement confidentiel',observation:'Détail confidentiel'},
+  );
+  const response=await f.get();
+  assert.equal(response.status,200);
+  const payload=await response.json();
+  assert.ok(payload.actions.some(action=>action.id==='quality:action:historical'));
+  assert.doesNotMatch(JSON.stringify(payload),/quality:action:private|Signalement confidentiel|Détail confidentiel/);
 });

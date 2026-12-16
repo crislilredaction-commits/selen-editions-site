@@ -81,6 +81,10 @@ export default function ClientDailyPage() {
             <Link href={withAssistanceToken(dailyChoicePath)} className="text-[#8a4b24] underline">Changer d’espace</Link>
           </div>
           <DailyIntentLinks actions={dailyMainActions} />
+          {getStoredAssistanceToken() ? null : <Link href="/client/daily/suivi#signalements-session" className="mt-4 inline-flex min-h-11 items-center border border-[#8a4b24] bg-[#f7ebdc] px-4 py-2 font-semibold text-[#633615]">
+            Signaler un incident, une difficulté ou une remarque
+          </Link>}
+
           <div className="mt-4">
             <Link href={withAssistanceToken("/client/daily/formateur")} className="inline-flex min-h-11 items-center gap-2 text-[#8a4b24] underline">
               {getStoredAssistanceToken() ? "Consulter les sessions des formateurs" : "J’anime une formation"}
