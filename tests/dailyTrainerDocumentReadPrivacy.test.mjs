@@ -171,6 +171,7 @@ function workspaceFixture(options = {}) {
   const context = { ok: true, admin, orgId: ORG, trainerId: TRAINER, trainerName: "Formateur", user: { id: "user-a" } };
   const api = loadTypeScript("app/api/client/daily/trainer-session-workspace/route.ts", {
     "next/server": next,
+    "@/lib/dailyPedagogicalResource": loadTypeScript("lib/dailyPedagogicalResource.ts"),
     "@/lib/server/dailyTrainerPersonalSignature": { recordDailyTrainerPersonalSignature() {} },
     "@/lib/server/dailyEndEvaluationLifecycle": { refreshDailyEndEvaluationsChecklist() {}, tryEnsureDailyPosttrainingDocuments() {} },
     "@/lib/server/dailyAttendanceChecklist": { refreshDailyAttendanceChecklist() {} },

@@ -49,6 +49,8 @@ test("changer de session annule les anciennes lectures et réinitialise les donn
   assert.match(sessionPage, /const controller = new AbortController\(\)/);
   assert.match(sessionPage, /loadSession\(sessionId, controller\.signal\)/);
   assert.match(sessionPage, /return \(\) => controller\.abort\(\)/);
-  assert.match(sessionPage, /setEntries\(\[\]\);\s*setEnrolments\(\[\]\);\s*setSupportNeeds\(\[\]\);\s*setEnrolmentId\(""\)/);
+  assert.match(sessionPage, /<a style=\{styles\.sessionLink\} href=\{\x60\?session=/);
+  assert.match(sessionPage, /if \(preferredSessionId\) setSessionId\(requested\)/);
+  assert.match(sessionPage, /if \(details\) details\.open = true/);
   assert.match(sessionPage, /<TrainerPedagogicalTools key=\{sessionId\}/);
 });

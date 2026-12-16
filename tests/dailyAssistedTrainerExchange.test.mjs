@@ -67,7 +67,7 @@ test("le suivi personnel ne propose pas les créneaux annulés ni leurs présenc
  const body=await(await h.load("app/api/client/daily/trainer-session-workspace/route.ts").GET(request(`?session_id=${ids.session}`))).json();assert.equal(body.slots.length,0);assert.equal(body.records.length,0);
 });
 test("une erreur de chargement des présences est réellement visible dans l'espace personnel",()=>{
- const h=exchangeHarness({assisted:false}),states=["",[h.session],ids.session,[],[h.enrolment],[],"note","attention","","","","","fixture","","",false,[],[],[],false,"","Suivi des présences indisponible."];let index=0;
+ const h=exchangeHarness({assisted:false}),states=["",[h.session],ids.session,[],[h.enrolment],[],"note","attention","","","","","fixture","","",false,false,true,[],[],[],false,"","Suivi des présences indisponible."];let index=0;
  const Card=({children})=>React.createElement("section",null,children);
  const Page=h.load("app/client/daily/formateur/suivi-sessions/page.tsx",{
   "react":{...React,useState:()=>[states[index++],()=>{}],useEffect:()=>{}},
@@ -102,4 +102,19 @@ for (const [path,assisted,redirect] of [
  renderToStaticMarkup(React.createElement(Layout,null,"Espace personnel"));effects.forEach(effect=>effect());
  assert.equal(destinations.length,redirect?1:0);assert.deepEqual(ready,redirect?[]:[true]);
  if(redirect)assert.equal(destinations[0],"/client/daily/formateur/assistance?assistanceToken=fixture&assistanceReturnTo=studio");
+});
+
+test("la liste formateur affiche toutes les sessions autorisées et aucun outil d’un dossier non sélectionné", () => {
+ const h=exchangeHarness({assisted:false});
+ const another={...h.session,id:"second-session",internal_reference:"Deuxième session fictive"};
+ const states=["",[h.session,another],"",[],[],[],"note","attention","","","","","fixture","","",false,false,false];let index=0;
+ const Card=({children})=>React.createElement("section",null,children);
+ const Page=h.load("app/client/daily/formateur/suivi-sessions/page.tsx",{
+  react:{...React,useState:()=>[states[index++],()=>{}],useEffect:()=>{}},
+  "@/components/ui/SelenButton":{__esModule:true,default:({children})=>React.createElement("button",null,children)},
+  "@/components/ui/SelenCard":{__esModule:true,default:Card,SelenCardTitle:Card},
+ }).default;
+ const html=renderToStaticMarkup(React.createElement(Page));assert.match(html,/Toutes mes sessions affectées/);
+ assert.match(html,new RegExp("session="+ids.session));assert.match(html,/session=second-session/);
+ assert.doesNotMatch(html,/Synthèse administrative|Ressources, documents et évaluations|Ajouter au suivi/);
 });
