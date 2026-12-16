@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DailySessionQualityReport } from "@/components/daily/DailySessionQualityReport";
 import { useEffect, useState } from "react";
 import LoadingMascot from "@/components/ui/LoadingMascot";
 import { assistanceFetch, withAssistanceToken } from "@/components/AgentAssistanceBanner";
@@ -18,6 +19,7 @@ export default function TrainerHome() {
   const [error, setError] = useState("");
   const [sessionsError, setSessionsError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [reportSessionId, setReportSessionId] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -87,6 +89,12 @@ export default function TrainerHome() {
         <p className="mt-3 text-[#5a4031]">{dashboard.name ? `Bonjour ${dashboard.name}. ` : ""}Retrouvez les sessions qui vous sont affectées, vos émargements et le suivi de vos formations.</p>
       </header>
 
+      <section className="gazette-card mt-5 p-5" aria-label="Signalements">
+        <DailySessionQualityReport endpoint="/api/client/daily/trainer-quality-reports"
+          sessionId={sessions?.length === 1 ? sessions[0].id : reportSessionId}
+          sessionOptions={sessions?.length !== 1 ? (sessions ?? []).map(session => ({ id: session.id, label: `${trainerSessionTitle(session)} · ${formatTrainerSessionDate(session.start_date, session.end_date)}` })) : undefined}
+          onSelectSession={setReportSessionId} />
+      </section>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid content-start gap-5">
           <section className="gazette-card p-5 md:p-7" aria-labelledby="trainer-sessions-title">

@@ -115,6 +115,7 @@ async function render(name,{available=true,role='apprenant',resourceFailure=fals
   const {default:Component}=loadTypeScript(`components/daily/${name}.tsx`,{
     react:{useState(initial){const i=cursor++;if(!(i in state))state[i]=initial;return [state[i],v=>{state[i]=v;}];},useEffect(fn){effects.push(fn);},useMemo:fn=>fn()},
     'react/jsx-runtime':{jsx,jsxs:jsx}, '@/lib/daily/portalRoleConfig':roles,
+    '@/components/daily/DailySessionQualityReport':{DailySessionQualityReport:()=>null},
   },{AbortController,fetch:async(path)=>{if(path.endsWith('/resources')){if(resourceFailure==='reject')throw new Error('Private resources unavailable');return {ok:!resourceFailure,json:async()=>({documents:docs})};}assert.equal(path,'/api/daily-portal/portal-secret');return {ok:true,json:async()=>portal};}});
   Component({role,token:'portal-secret'}); effects[0]();await new Promise(resolve=>setImmediate(resolve));cursor=0;
   if(name==='LearnerPhaseNavigation')state[2]=selected;

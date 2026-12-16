@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { assistanceFetch } from "@/components/AgentAssistanceBanner";
+import { DailySessionQualityReportsPanel } from "@/components/daily/DailySessionQualityReportsPanel";
 import DailySessionFollowupSummary from "@/components/daily/DailySessionFollowupSummary";
 
 type Session = { id: string; internal_reference?: string | null; start_date?: string | null; end_date?: string | null; daily_formations?: { title?: string } | { title?: string }[] | null };
@@ -52,7 +53,7 @@ export default function DailySessionFollowupPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) return setError(data.error ?? "Chargement impossible.");
       setSessions(data.sessions ?? []);
-      setSessionId((current) => current || data.sessions?.[0]?.id || "");
+      setSessionId((current) => current || (data.sessions?.length === 1 ? data.sessions[0].id : ""));
     })();
   }, []);
 
@@ -114,10 +115,14 @@ export default function DailySessionFollowupPage() {
       <label style={{ display: "grid", gap: ".4rem" }}>Session
         <select value={sessionId} onChange={(event) => setSessionId(event.target.value)} style={{ padding: ".7rem" }}>
           <option value="">Choisir une session</option>
-          {sessions.map((session) => <option key={session.id} value={session.id}>{formationTitle(session)}</option>)}
+          {sessions.map((session) => <option key={session.id} value={session.id}>{formationTitle(session)}{session.start_date ? ` · ${session.start_date}` : ""}{session.internal_reference ? ` · ${session.internal_reference}` : ""}</option>)}
         </select>
       </label>
     </section>
+
+    <div id="signalements-session">
+      {sessionId ? <DailySessionQualityReportsPanel key={sessionId} sessionId={sessionId} /> : <p>Choisissez une session pour voir ou ajouter un signalement.</p>}
+    </div>
 
     {sessionId ? <DailySessionFollowupSummary sessionId={sessionId} /> : null}
 

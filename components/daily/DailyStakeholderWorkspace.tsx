@@ -1,5 +1,6 @@
 "use client";
 
+import { DailySessionQualityReport } from "@/components/daily/DailySessionQualityReport";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { normalizePortalRole, PORTAL_ROLE_CONFIG } from "@/lib/daily/portalRoleConfig";
 
@@ -158,6 +159,10 @@ export default function DailyStakeholderWorkspace({ role, token }: Props) {
     {message ? <p style={s.success}>{message}</p> : null}
 
     {data ? <div style={s.grid}>
+      <div style={{ ...s.card, ...s.fullWidth }}>
+        <DailySessionQualityReport endpoint={`/api/daily-portal/${encodeURIComponent(token)}/quality-reports`} />
+      </div>
+
       {polished ? <section style={s.phaseCard} aria-label="Avancement de la formation">
         <div style={s.phaseLine}>
           <span style={{ ...s.phaseStep, ...(currentPhase === "before" ? s.phaseStepActive : {}) }}><small>1</small>Avant la formation</span>
