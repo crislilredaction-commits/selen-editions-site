@@ -40,7 +40,7 @@ function harness() {
   assert.equal(table, expected.table);
   let index = 0;
   const chain = {};
-  for (const method of ["select", "eq", "in", "order", "limit", "insert", "update", "single", "maybeSingle"]) chain[method] = (...args) => {
+  for (const method of ["select", "eq", "in", "or", "order", "limit", "insert", "update", "single", "maybeSingle"]) chain[method] = (...args) => {
    const step = expected.steps[index++];
    assert.ok(step, `Unexpected ${method} on ${table}`);
    assert.equal(method, step[0]);
@@ -96,6 +96,7 @@ test("A3 GET selects all business fields regardless of column order and scopes e
   }]];
   if (table === "daily_portal_access_tokens") steps.push(["in", "session_id", ["session-1"]], ["in", "portal_type", ["enterprise", "trainer"]]);
   else steps.push(["eq", "organisation_id", "org-current"]);
+  if (table === "daily_quality_actions") steps.push(["or", "source_type.is.null,source_type.neq.session_quality_report"]);
   if (table === "daily_communications") steps.push(["eq", "communication_type", "stakeholder_satisfaction_request"], ["eq", "channel", "email"]);
   steps.push(["order", order, { ascending: table === "daily_communications" }], ["limit", limit]);
   h.expect(table, steps, table === "daily_quality_actions" ? [saved] : []);
