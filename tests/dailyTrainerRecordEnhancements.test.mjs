@@ -4,7 +4,7 @@ import test from "node:test";
 
 const trainerRecords = fs.readFileSync("app/api/client/daily/trainer-records/route.ts", "utf8");
 const trainerPage = fs.readFileSync("app/client/daily/formateurs/page.tsx", "utf8");
-const trainerSelf = fs.readFileSync("app/client/daily/formateur/page.tsx", "utf8");
+const trainerSelf = fs.readFileSync("app/client/daily/formateur/profil/page.tsx", "utf8");
 const learnerRoute = fs.readFileSync("app/api/client/daily/learners/route.ts", "utf8");
 const learnerPage = fs.readFileSync("app/client/daily/apprenants/page.tsx", "utf8");
 const reminderRoute = fs.readFileSync("app/api/internal/daily/trainer-annual-reminders/route.ts", "utf8");
