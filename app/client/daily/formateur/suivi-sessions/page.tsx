@@ -5,6 +5,7 @@ import { getStoredAssistanceToken } from "@/components/AgentAssistanceBanner";
 import ApplicationSignature from "@/components/daily/ApplicationSignature";
 import SelenButton from "@/components/ui/SelenButton";
 import SelenCard, { SelenCardTitle } from "@/components/ui/SelenCard";
+import { dailyTrainerAttendancePath, selectDailyTrainerSession, TRAINER_ATTENDANCE_ANCHOR } from "@/lib/dailyAttendanceReminderLinks";
 
 type Session = {
   id: string;
@@ -91,15 +92,23 @@ export default function TrainerSessionFollowupPage() {
 
   async function loadSessions(preferredSessionId = "") {
     const response = await fetch("/api/client/daily/trainer-followup", { cache: "no-store" });
+    if (response.status === 401 && window.location.hash === `#${TRAINER_ATTENDANCE_ANCHOR}`) {
+      const next = dailyTrainerAttendancePath(preferredSessionId);
+      if (next) {
+        window.location.assign(`/client/login?next=${encodeURIComponent(next)}`);
+        return;
+      }
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) return setError(data.error ?? "Chargement impossible.");
-    setSessions(data.sessions ?? []);
-    setSessionId((current) => {
-      if (current) return current;
-      return (data.sessions ?? []).some((session: Session) => session.id === preferredSessionId)
-        ? preferredSessionId
-        : data.sessions?.[0]?.id || "";
-    });
+    const availableSessions = (data.sessions ?? []) as Session[];
+    setSessions(availableSessions);
+    const requested = selectDailyTrainerSession(availableSessions, preferredSessionId);
+    if (requested === null) {
+      setError("Cette session ne vous est pas affectée ou n’est plus disponible.");
+      return;
+    }
+    setSessionId((current) => current || requested);
   }
 
   const loadSession = useCallback(async (id: string, signal?: AbortSignal) => {
@@ -383,9 +392,13 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
   const [signatureMessage,setSignatureMessage]=useState(""),[signatureError,setSignatureError]=useState("");
   const [trainerSignatures,setTrainerSignatures]=useState<TrainerSignature[]>([]),[signatureSlot,setSignatureSlot]=useState(""),[signatureData,setSignatureData]=useState(""),[signatureConsent,setSignatureConsent]=useState(false);
   const signatureBusy=useRef(false);
+  const attendanceSection=useRef<HTMLElement>(null);
   const externalEvaluationRequestId=useRef(crypto.randomUUID());
   const refresh=useCallback(async(signal?:AbortSignal)=>{try{const r=await fetch(`/api/client/daily/trainer-session-workspace?session_id=${encodeURIComponent(sessionId)}`,{cache:"no-store",signal});const d=await r.json().catch(()=>({}));if(signal?.aborted)return;if(!r.ok){setLoadError(d.error??"Suivi des présences indisponible.");return}setSlots(d.slots??[]);setRecords(d.records??[]);setDocuments(d.documents??[]);setTrainerSignatures(d.trainer_signatures??[]);setLoadError("")}catch{if(!signal?.aborted)setLoadError("Suivi des présences indisponible.")}},[sessionId]);
   useEffect(()=>{const controller=new AbortController();void refresh(controller.signal);return()=>controller.abort()},[refresh]);
+  useEffect(() => {
+    if (window.location.hash === `#${TRAINER_ATTENDANCE_ANCHOR}`) attendanceSection.current?.scrollIntoView();
+  }, [sessionId, loadError]);
   async function upload(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setMessage("");const fd=new FormData(event.currentTarget);fd.set("session_id",sessionId);if(fd.get("kind")==="external_evaluation")fd.set("request_id",externalEvaluationRequestId.current);const r=await fetch("/api/client/daily/trainer-session-workspace",{method:"POST",body:fd});const d=await r.json().catch(()=>({}));setBusy(false);setMessage(r.ok?"Document enregistré dans la session.":d.error??"Import impossible.");if(r.ok){(event.currentTarget as HTMLFormElement).reset();externalEvaluationRequestId.current=crypto.randomUUID();await refresh()}}
   async function signPresence(){
     setSignatureError("");setSignatureMessage("");
@@ -402,7 +415,7 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
   if(loadError)return <div role="alert"><p>{loadError}</p><button type="button" onClick={()=>void refresh()}>Réessayer le chargement des présences</button></div>;
   const unsignedSlots=slots.filter(slot=>!trainerSignatures.some(doc=>doc.metadata?.slot_id===slot.id));
   return <div style={{display:"grid",gap:12,marginTop:16}}>
-    <section id="signer-ma-presence" aria-labelledby="trainer-signature-title" style={styles.attendancePanel}>
+    <section ref={attendanceSection} id="signer-ma-presence" aria-labelledby="trainer-signature-title" style={styles.attendancePanel}>
       <p className="gazette-label" style={styles.eyebrow}>Émargement formateur</p>
       <h3 id="trainer-signature-title" style={styles.attendanceTitle}>Signer ma présence / émargement</h3>
       <p style={styles.help}>Cette action concerne uniquement votre propre présence sur cette session affectée. Sélectionnez un créneau, tracez votre signature et confirmez votre consentement. L’heure réelle d’enregistrement est conservée, y compris pour un créneau passé.</p>
