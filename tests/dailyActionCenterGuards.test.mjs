@@ -114,3 +114,11 @@ test("l'ouverture après 72 h reste limitée aux tâches sans modifier l'assigna
   assert.doesNotMatch(checklistAssignmentRls, /update\s+public\.daily_organisation_assignments/i);
   assert.doesNotMatch(checklistAssignmentRls, /delete\s+from\s+public\.daily_organisation_assignments/i);
 });
+
+test("les signalements privés ne remontent ni dans les tâches ni dans leur revue", () => {
+  const qualityQueries = route.split("\n").filter((line) => line.includes('from("daily_quality_actions")'));
+  assert.equal(qualityQueries.length, 2);
+  for (const query of qualityQueries) {
+    assert.ok(query.includes('.or("source_type.is.null,source_type.neq.session_quality_report")'));
+  }
+});

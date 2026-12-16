@@ -125,3 +125,15 @@ test("A3 rejects an entry outside the organisation without update or audit", asy
  assert.equal((await h.route.PATCH(request({ id: "entry-1", ...fields }))).status, 404);
  assert.equal(h.logs.length, 0); h.done();
 });
+
+test("une action corrective en assistance ne peut pas référencer un signalement privé", async () => {
+ const h = harness();
+ h.expect("daily_quality_actions", [
+  ["select", "id,category"], ["eq", "id", "report-private"], ["eq", "organisation_id", "org-current"],
+  ["or", "source_type.is.null,source_type.neq.session_quality_report"], ["maybeSingle"]
+ ], null);
+ const result = await h.route.POST(request({title:"Action test", category:"corrective_action", source_id:"report-private"}));
+ assert.equal(result.status, 400);
+ assert.equal(h.logs.length, 0);
+ h.done();
+});
