@@ -22,8 +22,9 @@ test("requires exact approved sender, content and recipient, then calls canonica
   assert.deepEqual(calls,[]);
   assert.equal(await reserve({...base,admin}),"reserved");
   assert.equal(calls.length,1);
-  assert.equal(calls[0][0],"reserve_daily_attendance_reminder");
+  assert.equal(calls[0][0],"reserve_approved_daily_attendance_reminder");
   assert.equal(calls[0][1].p_recipient,"t");
+  assert.equal(calls[0][1].p_digest,base.ownerApprovedDigest);
 });
 test("an uncertain reservation response never asks for another attempt", async()=>{
   let calls=0;

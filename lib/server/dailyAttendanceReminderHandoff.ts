@@ -40,9 +40,10 @@ export async function reserveReviewedDailyAttendanceReminder(input: {
 
   try {
     if (!(await readDailyAttendanceReminderSimulation(admin, target, verified, now))) return "blocked";
-    const reservation = await admin.rpc("reserve_daily_attendance_reminder", {
+    const reservation = await admin.rpc("reserve_approved_daily_attendance_reminder", {
       p_org: target.organisationId, p_session: target.sessionId, p_slot: target.slotId,
       p_role: target.role, p_recipient: target.role === "trainer" ? target.trainerId : target.enrolmentId,
+      p_digest: ownerApprovedDigest,
     });
     return !reservation.error && reservation.data === true ? "reserved" : "blocked";
   } catch {
