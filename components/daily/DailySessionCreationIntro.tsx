@@ -54,6 +54,7 @@ export default function DailySessionCreationIntro({ formation }: { formation?: F
           <div className="flex flex-wrap gap-2">
             <Link href={`/client/daily/formations/evaluation?formation=${encodeURIComponent(formation.id)}&mode=selen_quiz`} className={button}>Saisir mon évaluation théorique</Link>
             <Link href={`/client/daily/formations/evaluation?formation=${encodeURIComponent(formation.id)}&mode=external`} className={button}>J’importerai mes documents en fin de session</Link>
+            <Link href={`/client/daily/formations/evaluation?formation=${encodeURIComponent(formation.id)}#corriges-prives`} className={button}>Déposer les deux corrigés privés</Link>
           </div>
         </section>
       ) : null}

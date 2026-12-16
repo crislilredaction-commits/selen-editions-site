@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { assistanceFetch } from "@/components/AgentAssistanceBanner";
+import DailyPrivateFormationCorrections from "@/components/daily/DailyPrivateFormationCorrections";
 import { readDailyAssessmentGuide } from "@/lib/dailyFormationGuide";
 
 type QuestionType = "single_choice" | "multiple_choice" | "free_text";
@@ -244,6 +245,7 @@ export default function LearningAssessmentBuilderPage() {
           </button>
         </> : null}
       </section>
+      {selected ? <DailyPrivateFormationCorrections key={selected.id} formationId={selected.id} /> : null}
     </main>
   );
 }
