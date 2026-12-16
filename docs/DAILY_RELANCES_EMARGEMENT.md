@@ -27,3 +27,20 @@ La simulation exige une session prête et un créneau ouvert, une affectation fo
 inscription confirmée et un accès apprenant correspondant à la même
 personne. Une preuve existante ou ambiguë bloque la relance ; une lecture
 indisponible ne doit jamais être convertie en liste vide.
+
+## Barrière avant activation
+
+Le marqueur SQL reste vide au déploiement. L’activation privilégiée devra
+enregistrer une seule fois son heure effective, en conservant le marqueur
+même en cas de pause. Seules les sessions commençant après le jour civil
+de cette activation à Paris sont éligibles ; on ne déduit pas le début de
+la session de l’heure de démarrage d’un créneau. Aucun rattrapage des
+sessions antérieures ou déjà en cours.
+
+Le lecteur vérifie les formes canoniques sur un périmètre explicite et ne
+sélectionne pas de jeton personnel. Il ne planifie rien et n’envoie rien.
+Une absence de trace historique ne constitue pas un verrou : raccorder
+la même réservation atomique à l’ancien et au nouveau parcours avant
+toute mise en service. Ne pas convertir la préférence de notification
+inconnue en autorisation. Tester le fournisseur et les messages depuis
+l’adresse Selen après validation, sans utiliser Gmail.

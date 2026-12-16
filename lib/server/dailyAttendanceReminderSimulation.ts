@@ -1,8 +1,9 @@
+import { canRemindSessionAfterActivation } from "@/lib/server/dailyAttendanceReminderActivation";
 import { previewDailyAttendanceReminder, type DailyAttendanceReminderTarget } from "@/lib/server/dailyAttendanceReminderPlan";
 
 type Scope = { organisation_id: string; session_id: string };
-type Session = { id: string; organisation_id: string; status: string; trainer_ids: readonly string[] };
-type Slot = Scope & { id: string; status: string };
+type Session = { id: string; organisation_id: string; status: string; start_date: string | null; end_date: string | null; trainer_ids: readonly string[] };
+type Slot = Scope & { id: string; status: string; slot_date: string };
 type Enrolment = Scope & { id: string; learner_id: string; status: string };
 type RecordRow = Scope & { slot_id: string; enrolment_id: string; status: string; signed_at: string | null; evidence_metadata: { late_review?: { state?: unknown } | null } | null };
 type DocumentRow = Scope & { document_type: string; status: string; is_current: boolean; metadata: { trainer_profile_id?: string; slot_id?: string } | null };
@@ -11,6 +12,7 @@ type Source<T> = { complete: true; rows: readonly T[] } | { complete: false };
 /** Read-only snapshot of canonical rows. A failed, truncated or skipped read is
  * incomplete, not an empty set. This adapter does not obtain the snapshot. */
 export type DailyAttendanceReminderSnapshot = {
+  daily_attendance_reminder_activation: Source<{ singleton: boolean; activated_at: string }>;
   daily_sessions: Source<Session>;
   daily_attendance_slots: Source<Slot>;
   daily_session_enrolments: Source<Enrolment>;
@@ -36,12 +38,16 @@ function unique<T>(source: Source<T>, match: (row: T) => boolean): T | null {
 export function simulateDailyAttendanceFromSnapshot(
   candidate: Candidate,
   snapshot: DailyAttendanceReminderSnapshot,
+  now: number,
 ): boolean {
   const within = (row: Scope) => row.organisation_id === candidate.organisationId && row.session_id === candidate.sessionId;
   const session = unique(snapshot.daily_sessions,
     row => row.id === candidate.sessionId && row.organisation_id === candidate.organisationId);
   const slot = unique(snapshot.daily_attendance_slots, row => within(row) && row.id === candidate.slotId);
   if (session?.status !== "ready" || slot?.status !== "open") return false;
+  const activation = unique(snapshot.daily_attendance_reminder_activation, row => row.singleton === true);
+  if (!canRemindSessionAfterActivation({ startDate: session.start_date, endDate: session.end_date,
+    slotDate: slot.slot_date, activatedAt: activation?.activated_at, now })) return false;
 
   if (candidate.role === "trainer") {
     if (!Array.isArray(session.trainer_ids) || !session.trainer_ids.includes(candidate.trainerId) || !snapshot.daily_documents.complete) return false;

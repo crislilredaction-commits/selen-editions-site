@@ -4,8 +4,10 @@ import { loadTypeScript } from "./helpers/loadTypeScript.mjs";
 
 const links = loadTypeScript("lib/dailyAttendanceReminderLinks.ts");
 const plan = loadTypeScript("lib/server/dailyAttendanceReminderPlan.ts", { "@/lib/dailyAttendanceReminderLinks": links });
-const { simulateDailyAttendanceFromSnapshot: simulate } = loadTypeScript("lib/server/dailyAttendanceReminderSimulation.ts",
-  { "@/lib/server/dailyAttendanceReminderPlan": plan });
+const { simulateDailyAttendanceFromSnapshot: rawSimulate } = loadTypeScript("lib/server/dailyAttendanceReminderSimulation.ts",
+  { "@/lib/server/dailyAttendanceReminderPlan": plan,
+    "@/lib/server/dailyAttendanceReminderActivation": loadTypeScript("lib/server/dailyAttendanceReminderActivation.ts") });
+const simulate = (target, snapshot) => rawSimulate(target, snapshot, Date.parse("2026-12-17T10:00:00Z"));
 const sessionId = "dede0000-1212-4242-a343-000000000001";
 const scope = { organisation_id: "of-a", session_id: sessionId };
 const common = { organisationId: "of-a", sessionId, slotId: "am", identity: "verified",
@@ -20,8 +22,9 @@ const doc = { ...scope, document_type: "trainer_signature_evidence", status: "si
   metadata: { trainer_profile_id: "trainer-a", slot_id: "am" } };
 const result = (...rows) => ({ complete: true, rows });
 const snapshot = {
-  daily_sessions: result({ id: sessionId, organisation_id: "of-a", status: "ready", trainer_ids: ["trainer-a"] }),
-  daily_attendance_slots: result({ ...scope, id: "am", status: "open" }),
+  daily_attendance_reminder_activation: result({ singleton: true, activated_at: "2026-12-16T10:00:00Z" }),
+  daily_sessions: result({ start_date: "2026-12-17", end_date: "2026-12-17", id: sessionId, organisation_id: "of-a", status: "ready", trainer_ids: ["trainer-a"] }),
+  daily_attendance_slots: result({ ...scope, id: "am", status: "open", slot_date: "2026-12-17" }),
   daily_session_enrolments: result({ ...scope, id: "enrol-a", learner_id: "learner-a", status: "confirmed" }),
   daily_attendance_records: result(record),
   daily_documents: result(),
@@ -83,5 +86,22 @@ test("une lecture incomplète ne vaut jamais absence de preuve", () => {
     [trainer, ["daily_sessions", "daily_attendance_slots", "daily_documents"]],
   ]) for (const key of reads) {
     assert.equal(simulate(candidate, { ...snapshot, [key]: { complete: false } }), false);
+  }
+});
+
+test("coupure Paris stable, prudente et commune aux deux rôles", () => {
+  const session = snapshot.daily_sessions.rows[0];
+  const activation = snapshot.daily_attendance_reminder_activation.rows[0];
+  for (const candidate of [learner, trainer]) {
+    assert.equal(simulate(candidate, withRows("daily_sessions", { ...session, start_date: "2026-12-15" })), false);
+    assert.equal(simulate(candidate, withRows("daily_sessions", { ...session, start_date: "2026-12-16" })), false);
+    assert.equal(simulate(candidate, withRows("daily_sessions", { ...session, start_date: null })), false);
+    assert.equal(simulate(candidate, withRows("daily_attendance_reminder_activation")), false);
+    assert.equal(simulate(candidate, withRows("daily_attendance_reminder_activation", activation, activation)), false);
+    for (const activated_at of ["2026-12-16T23:00:00Z", "2026-12-16T23:00:00", "2026-12-17T11:00:00Z", "2026-02-31T10:00:00Z"]) {
+      assert.equal(simulate(candidate, withRows("daily_attendance_reminder_activation", { ...activation, activated_at })), false);
+    }
+    assert.equal(simulate(candidate, withRows("daily_attendance_reminder_activation", { ...activation,
+      activated_at: "2026-12-16T23:59:59+01:00" })), true);
   }
 });
