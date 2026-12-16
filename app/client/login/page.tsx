@@ -6,6 +6,7 @@ import { useState } from "react";
 import { createSupabaseBrowserClient } from "../../lib/supabase/client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { dailyChoicePath } from "@/lib/dailyClientNavigation";
 
 type LoginMode = "client" | "agent";
 
@@ -66,7 +67,7 @@ export default function ClientLoginPage() {
     try {
       const dailyResponse = await fetch("/api/client/daily/onboarding", { cache: "no-store" });
       if (dailyResponse.ok) {
-        router.push("/client/daily");
+        router.push(dailyChoicePath);
         setLoading(false);
         return;
       }

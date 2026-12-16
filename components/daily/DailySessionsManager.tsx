@@ -159,6 +159,7 @@ function modalityLabel(session: Session) {
 
 export default function DailySessionsManager() {
   const searchParams = useSearchParams();
+  const listOnly = searchParams.get("vue") === "liste";
   const queryAppliedRef = useRef(false);
   const [formations, setFormations] = useState<Formation[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -408,7 +409,7 @@ export default function DailySessionsManager() {
     <header style={styles.hero}><div><p style={styles.eyebrow}>Selen Daily · Sessions</p><h1 style={styles.h1}>Sessions</h1><p style={styles.lead}>Le planning actif ne conserve que les sessions à venir ou en cours. Une formation terminée reste accessible avec son dossier, ses preuves et ses actions de finalisation jusqu’à la clôture administrative.</p></div><div style={styles.stat}><strong>{plannedSessions.length}</strong><span>à piloter</span></div></header>
     {error ? <div style={styles.error}>{error}</div> : null}{message ? <div style={styles.success}>{message}</div> : null}
 
-    <section style={styles.accordion}>
+    {(!listOnly || formOpen) ? <section style={styles.accordion}>
       <button type="button" style={styles.accordionButton} onClick={() => formOpen ? resetForm(true) : openNew()} aria-expanded={formOpen}><span><b>{editingId ? "Modifier la session" : "Créer une nouvelle session"}</b><small>{formOpen ? "Refermer le formulaire" : "Ouvrir seulement quand une date ou une action est à planifier"}</small></span><span style={styles.chevron}>{formOpen ? "−" : "+"}</span></button>
       {formOpen ? <form onSubmit={save} style={styles.formPanel}>
         <div style={styles.formGrid}>
@@ -432,13 +433,13 @@ export default function DailySessionsManager() {
         <div style={styles.section}><h3 style={styles.h3}>Formateurs</h3><div style={styles.checkboxGrid}>{trainers.map((trainer) => <label key={trainer.id} style={styles.check}><input type="checkbox" checked={form.trainer_ids.includes(trainer.id)} onChange={(e) => setForm((current) => ({ ...current, trainer_ids: e.target.checked ? [...current.trainer_ids, trainer.id] : current.trainer_ids.filter((id) => id !== trainer.id) }))} />{trainer.display_name}</label>)}</div></div>
         <div style={styles.actions}><button type="submit" disabled={saving} style={styles.primary}>{saving ? "Enregistrement…" : editingId ? "Enregistrer les modifications" : "Créer la session"}</button><button type="button" style={styles.secondary} onClick={() => resetForm(true)}>Annuler</button></div>
       </form> : null}
-    </section>
+    </section> : null}
 
-    <section style={styles.columns}>
+    {!(listOnly && formOpen) ? <section style={styles.columns}>
       <SessionColumn title="Sessions planifiées" subtitle="À venir ou en cours de réalisation" sessions={plannedSessions} empty="Aucune session planifiée." completion={completion} edit={editSession} duplicate={duplicate} archive={archive} deleteSession={deleteSession} openEvidence={openEvidence} evidenceSessionId={evidenceSessionId} evidenceLoading={evidenceLoading} evidenceContext={evidenceContext} uploadEvidence={uploadEvidence} confirmAbandonment={confirmAbandonment} uploadingKey={uploadingKey} abandoningKey={abandoningKey} />
       <SessionColumn title="Sessions terminées" subtitle="Formation terminée · dossier encore à finaliser" sessions={endedSessions} empty="Aucun dossier de session à finaliser." completion={completion} edit={editSession} duplicate={duplicate} archive={archive} deleteSession={deleteSession} openEvidence={openEvidence} evidenceSessionId={evidenceSessionId} evidenceLoading={evidenceLoading} evidenceContext={evidenceContext} uploadEvidence={uploadEvidence} confirmAbandonment={confirmAbandonment} uploadingKey={uploadingKey} abandoningKey={abandoningKey} />
       <SessionColumn title="Sessions clôturées" subtitle="Dossier de session terminé" sessions={closedSessions} empty="Aucune session clôturée." completion={completion} edit={editSession} duplicate={duplicate} archive={archive} deleteSession={deleteSession} openEvidence={openEvidence} evidenceSessionId={evidenceSessionId} evidenceLoading={evidenceLoading} evidenceContext={evidenceContext} uploadEvidence={uploadEvidence} confirmAbandonment={confirmAbandonment} uploadingKey={uploadingKey} abandoningKey={abandoningKey} />
-    </section>
+    </section> : null}
   </main>;
 }
 
