@@ -284,7 +284,7 @@ export default function TrainerSessionFollowupPage() {
           <SelenCard>
             <SelenCardTitle>Ajouter au suivi</SelenCardTitle>
             <p style={styles.help}>
-              Une note sert de mémoire de session. Un incident ou une adaptation ouverte remonte aussi dans le suivi Selen tant qu’il n’est pas traité.
+              Consignez une note utile au suivi ou signalez un incident. Les incidents et adaptations ouverts remontent aussi dans le suivi Selen.
             </p>
             <div style={styles.formGrid}>
               <label style={styles.field}>
@@ -398,11 +398,36 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
   const [signatureMessage,setSignatureMessage]=useState(""),[signatureError,setSignatureError]=useState("");
   const [trainerSignatures,setTrainerSignatures]=useState<TrainerSignature[]>([]),[signatureSlot,setSignatureSlot]=useState(""),[signatureData,setSignatureData]=useState(""),[signatureConsent,setSignatureConsent]=useState(false);
   const [uploadKind, setUploadKind] = useState("resource");
+  const [resourceFormat, setResourceFormat] = useState("file");
+  const [evaluated, setEvaluated] = useState<string[] | null>(null);
+  const [evaluationError, setEvaluationError] = useState(false);
   const signatureBusy=useRef(false);
   const attendanceSection=useRef<HTMLElement>(null);
   const externalEvaluationRequestId=useRef(crypto.randomUUID());
   const refresh=useCallback(async(signal?:AbortSignal)=>{try{const r=await fetch(`/api/client/daily/trainer-session-workspace?session_id=${encodeURIComponent(sessionId)}`,{cache:"no-store",signal});const d=await r.json().catch(()=>({}));if(signal?.aborted)return;if(!r.ok){setLoadError(d.error??"Suivi des présences indisponible.");return}setSlots(d.slots??[]);setRecords(d.records??[]);setDocuments(d.documents??[]);setTrainerSignatures(d.trainer_signatures??[]);setLoadError("")}catch{if(!signal?.aborted)setLoadError("Suivi des présences indisponible.")}},[sessionId]);
+  const loadEvaluationProgress = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const response = await fetch(`/api/client/daily/trainer-evaluation-progress?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store", signal });
+      if (!response.ok) throw new Error("Évaluations indisponibles");
+      const data = await response.json();
+      if (!Array.isArray(data.completed_enrolment_ids)) throw new Error("Évaluations indisponibles");
+      if (!signal?.aborted) {
+        setEvaluated(data.completed_enrolment_ids);
+        setEvaluationError(false);
+      }
+    } catch {
+      if (!signal?.aborted) {
+        setEvaluated(null);
+        setEvaluationError(true);
+      }
+    }
+  }, [sessionId]);
   useEffect(()=>{const controller=new AbortController();void refresh(controller.signal);return()=>controller.abort()},[refresh]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadEvaluationProgress(controller.signal);
+    return () => controller.abort();
+  }, [loadEvaluationProgress]);
   useEffect(() => {
     function openAttendance() {
       if (window.location.hash !== `#${TRAINER_ATTENDANCE_ANCHOR}`) return;
@@ -414,7 +439,32 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
     window.addEventListener("hashchange", openAttendance);
     return () => window.removeEventListener("hashchange", openAttendance);
   }, [sessionId, loadError]);
-  async function upload(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setMessage("");const fd=new FormData(event.currentTarget);fd.set("session_id",sessionId);if(fd.get("kind")==="external_evaluation")fd.set("request_id",externalEvaluationRequestId.current);const r=await fetch("/api/client/daily/trainer-session-workspace",{method:"POST",body:fd});const d=await r.json().catch(()=>({}));setBusy(false);setMessage(r.ok?"Document enregistré dans la session.":d.error??"Import impossible.");if(r.ok){(event.currentTarget as HTMLFormElement).reset();externalEvaluationRequestId.current=crypto.randomUUID();setUploadKind("resource");await refresh()}}
+  async function upload(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fd = new FormData(form);
+    fd.set("session_id", sessionId);
+    if (fd.get("kind") === "external_evaluation") fd.set("request_id", externalEvaluationRequestId.current);
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/client/daily/trainer-session-workspace", { method: "POST", body: fd });
+      const data = await response.json().catch(() => ({}));
+      setMessage(response.ok ? "Document enregistré dans la session." : data.error ?? "Import impossible.");
+      if (response.ok) {
+        form.reset();
+        externalEvaluationRequestId.current = crypto.randomUUID();
+        setUploadKind("resource");
+        setResourceFormat("file");
+        await refresh();
+        if (fd.get("kind") === "external_evaluation") await loadEvaluationProgress();
+      }
+    } catch {
+      setMessage("L’enregistrement n’a pas pu être vérifié. Rechargez la liste avant de réessayer.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function signPresence(){
     setSignatureError("");setSignatureMessage("");
     if(getStoredAssistanceToken()){setSignatureError("La signature personnelle nécessite votre propre compte formateur, sans délégation.");return;}
@@ -444,7 +494,10 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
       {signatureMessage?<p role="status" style={styles.success}>{signatureMessage}</p>:null}
       {trainerSignatures.map(doc=><p key={doc.id} style={styles.sessionMeta}>Créneau {slots.find(slot=>slot.id===doc.metadata?.slot_id)?.slot_date} · votre signature a été enregistrée le {new Date(doc.signed_at).toLocaleString("fr-FR")}</p>)}
     </section></details>
-    <details id="ressources-et-evaluations"><summary style={styles.disclosure}>Ressources, documents et évaluations</summary>
+    <details id="ressources-et-evaluations"><summary style={styles.disclosure}>Ressources, documents et évaluations{evaluated ? ` · ${enrolments.filter(item => evaluated.includes(item.id)).length}/${enrolments.length} reçues` : ""}</summary>
+    {evaluationError ? <p role="status">Suivi des évaluations indisponible.</p> : evaluated ? (
+      <ul>{enrolments.map(item => <li key={item.id}>{learnerName(item)} : {evaluated.includes(item.id) ? "Évaluation reçue" : "Non reçue"}</li>)}</ul>
+    ) : <p role="status">Chargement des évaluations…</p>}
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:8}}>
       <div style={styles.metricCard}><span style={styles.metricLabel}>Créneaux d’émargement</span><strong>{slots.length}</strong></div>
       <div style={styles.metricCard}><span style={styles.metricLabel}>Présences recueillies</span><strong>{records.filter(r=>r.status==="present").length}</strong></div>
@@ -453,13 +506,18 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
     <form onSubmit={upload} style={{display:"grid",gap:8,padding:12,border:"1px solid var(--sepia-mid)",borderRadius:12}}>
       <strong>Ressource, feuille papier ou évaluation externe</strong>
       <select name="kind" value={uploadKind} onChange={(event) => setUploadKind(event.target.value)} required style={styles.input}><option value="resource">Ressource pédagogique</option><option value="attendance_paper">Feuille d’émargement signée</option><option value="external_evaluation">Évaluation externe</option><option value="external_positioning">Positionnement externe</option></select>
-      <input name="title" placeholder="Titre du document" style={styles.input}/>
+      {uploadKind === "resource" ? <label style={styles.field}><span style={styles.label}>Type de ressource</span><select name="resource_format" value={resourceFormat} onChange={(event) => setResourceFormat(event.target.value)} style={styles.input}><option value="file">Fichier (PDF, image, Word, PowerPoint)</option><option value="link">Lien</option><option value="text">Texte</option></select></label> : null}
+      <label style={styles.field}><span style={styles.label}>Titre du document</span><input name="title" maxLength={150} required={uploadKind === "resource" && resourceFormat !== "file"} style={styles.input}/></label>
       <label style={styles.field}><span style={styles.label}>Disponible à partir de (ressource)</span><input name="available_from" type="datetime-local" style={styles.input}/><small style={styles.help}>Laissez vide pour rendre la ressource disponible immédiatement.</small></label>
       <select name="enrolment_id" required={uploadKind === "external_positioning"} style={styles.input}><option value="">{uploadKind === "external_positioning" ? "Choisir l’apprenant" : "Session entière"}</option>{enrolments.map(e=><option key={e.id} value={e.id}>{learnerName(e)}</option>)}</select>
       <select name="slot_id" style={styles.input}><option value="">Créneau si preuve d’émargement</option>{slots.map(s=><option key={s.id} value={s.id}>{s.slot_date} · {String(s.starts_at).slice(0,5)}-{String(s.ends_at).slice(0,5)} {s.label??""}</option>)}</select>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}><input name="score" type="number" min="0" max="20" step=".25" placeholder="Note /20 (évaluation)" style={styles.input}/><select name="acquisition_level" style={styles.input}><option value="">Niveau d’acquisition requis pour une évaluation</option><option value="acquis">Acquis</option><option value="en_cours">En cours d’acquisition</option><option value="non_acquis">Non acquis</option></select></div>
       <textarea name="comment" rows={2} placeholder="Commentaire / résultat / précision" style={styles.textarea}/>
-      <input name="file" type="file" required accept={uploadKind === "resource" ? ".pdf,.png,.jpg,.jpeg,.doc,.docx,.ppt,.pptx" : ".pdf,.png,.jpg,.jpeg"} />
+      {uploadKind === "resource" && resourceFormat === "link"
+        ? <label style={styles.field}><span style={styles.label}>Lien HTTPS</span><input name="resource_content" type="url" required maxLength={2048} style={styles.input}/></label>
+        : uploadKind === "resource" && resourceFormat === "text"
+          ? <label style={styles.field}><span style={styles.label}>Texte de la ressource</span><textarea name="resource_content" required maxLength={8000} rows={5} style={styles.textarea}/></label>
+          : <label style={styles.field}><span style={styles.label}>Fichier à joindre</span><input name="file" type="file" required accept={uploadKind === "resource" ? ".pdf,.png,.jpg,.jpeg,.doc,.docx,.ppt,.pptx" : ".pdf,.png,.jpg,.jpeg"} /></label>}
       <button disabled={busy} style={{padding:10,fontWeight:800}}>{busy?"Import…":"Importer dans la session"}</button>{message?<small>{message}</small>:null}
     </form>
     {documents.length ? <div style={{display:"grid",gap:8}}><strong>Documents importés</strong>{documents.map(document=>{

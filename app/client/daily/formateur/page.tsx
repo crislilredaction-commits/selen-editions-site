@@ -96,6 +96,7 @@ export default function TrainerHome() {
               const detail = `${followup}?session=${encodeURIComponent(session.id)}`;
               return <article key={session.id} className="grid gap-3 border border-[#b28a62]/35 p-4">
                 <TrainerLink href={detail} title={trainerSessionTitle(session)} detail={formatTrainerSessionDate(session.start_date, session.end_date)} />
+                <TrainerAttendanceProgress sessionId={session.id} />
                 <div className="flex flex-wrap gap-x-4">
                   <a className="inline-flex min-h-11 items-center underline" href={`${detail}#fiche-de-suivi`}>Fiche de suivi</a>
                   <a className="inline-flex min-h-11 items-center underline" href={`${detail}#signer-ma-presence`}>Émargements</a>
@@ -155,4 +156,28 @@ function TrainerLink({ href, title, detail }: { href: string; title: string; det
       <span className="text-[#8a4b24]">→</span>
     </Link>
   );
+}
+
+
+function TrainerAttendanceProgress({ sessionId }: { sessionId: string }) {
+  type Counts = { trainerSigned: number; trainerExpected: number; learnerSigned: number; learnerExpected: number };
+  const [result, setResult] = useState<Counts | "indisponible" | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch(`/api/client/daily/trainer-attendance-progress?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error("Émargements indisponibles");
+        const counts = await response.json();
+        if (!controller.signal.aborted) setResult(counts);
+      } catch {
+        if (!controller.signal.aborted) setResult("indisponible");
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [sessionId]);
+  if (!result) return <p role="status">Chargement des émargements…</p>;
+  if (result === "indisponible") return <p>Avancement des émargements indisponible.</p>;
+  return <p>Créneaux signés : vous {result.trainerSigned}/{result.trainerExpected} · apprenants {result.learnerSigned}/{result.learnerExpected}.</p>;
 }

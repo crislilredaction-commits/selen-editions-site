@@ -60,6 +60,7 @@ async function submit(db) {
   ]);
   const route = loadTypeScript("app/api/client/daily/trainer-session-workspace/route.ts", {
     "next/server": { NextResponse: { json: (body, options = {}) => ({ status: options.status ?? 200, body }) } },
+    "@/lib/dailyPedagogicalResource": loadTypeScript("lib/dailyPedagogicalResource.ts"),
     "@/lib/server/dailyTrainerPersonalSignature": { recordDailyTrainerPersonalSignature() { throw Error("Not expected"); } },
     "@/lib/server/dailyEndEvaluationLifecycle": { refreshDailyEndEvaluationsChecklist() {}, tryEnsureDailyPosttrainingDocuments() {} },
     "@/lib/server/dailyAttendanceChecklist": { refreshDailyAttendanceChecklist() {} },
