@@ -8,7 +8,9 @@ import DailyGrimoire from "@/components/daily/DailyGrimoire";
 
 export default function DailyClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isDashboard = pathname === "/client/daily";
+  const isTrainer = pathname === "/client/daily/formateur" || pathname.startsWith("/client/daily/formateur/");
+  const dashboardPath = isTrainer ? "/client/daily/formateur" : "/client/daily";
+  const isDashboard = pathname === dashboardPath;
   const isStandaloneFlow = pathname === "/client/daily/onboarding" || pathname === "/client/daily/invitation" || pathname === "/client/daily/choisir";
   const showDashboardBack = !isDashboard && !isStandaloneFlow;
   const showFriendlyBanner = !isStandaloneFlow;
@@ -54,12 +56,16 @@ export default function DailyClientLayout({ children }: { children: React.ReactN
       {!isStandaloneFlow ? (
         <header className="daily-gazette-header border-b-2 border-[#b28a62]/40 bg-gradient-to-b from-[#ebe0ca] to-[#efe3cf]">
           <div className="gazette-masthead-rule mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
-            <Link href="/client/daily" className="font-['Playfair_Display'] text-2xl font-bold tracking-tight text-[#3e2a1f] no-underline md:text-3xl">
+            <Link href={dashboardPath} className="font-['Playfair_Display'] text-2xl font-bold tracking-tight text-[#3e2a1f] no-underline md:text-3xl">
               Selen <em className="not-italic text-[#8a4b24]">Daily</em>
             </Link>
             <div className="daily-header-tools">
               <span className="hidden font-['Cinzel'] text-[0.55rem] uppercase tracking-[0.35em] text-[#8a6243] sm:block">Votre espace de gestion formation</span>
-              <Link href="/client/daily/organisation" className="daily-header-organisation-link">Mon organisme</Link>
+              {isTrainer ? (
+                <Link href="/client/daily/choisir" className="daily-header-organisation-link">Changer d’espace</Link>
+              ) : (
+                <Link href="/client/daily/organisation" className="daily-header-organisation-link">Mon organisme</Link>
+              )}
             </div>
           </div>
         </header>
@@ -69,7 +75,7 @@ export default function DailyClientLayout({ children }: { children: React.ReactN
 
       {!isStandaloneFlow && (showDashboardBack || contextualLinks.length > 0) ? (
         <div className={`daily-context-bar ${isQualitySection ? "quality" : ""}`} aria-label="Navigation Selen Daily">
-          {showDashboardBack ? <Link href="/client/daily" className="daily-gazette-navlink">← Tableau de bord</Link> : null}
+          {showDashboardBack ? <Link href={dashboardPath} className="daily-gazette-navlink">← Tableau de bord</Link> : null}
           {isDocumentSection ? <span className="daily-document-title">Gestion documentaire</span> : null}
           {isOrganisationSection ? <span className="daily-document-title">Espace organisme</span> : null}
           {contextualLinks.map((link) => (
@@ -80,7 +86,7 @@ export default function DailyClientLayout({ children }: { children: React.ReactN
 
       <div className={!isStandaloneFlow ? `daily-client-gazette${routeClasses ? ` ${routeClasses}` : ""}` : undefined}>{children}</div>
 
-      {!isStandaloneFlow ? <DailyGrimoire role={pathname === "/client/daily/formateur" || pathname.startsWith("/client/daily/formateur/") ? "trainer" : "organisation"} /> : null}
+      {!isStandaloneFlow ? <DailyGrimoire role={isTrainer ? "trainer" : "organisation"} /> : null}
 
       {showClaimLink ? (
         <footer aria-label="Réclamations Selen Daily" style={claimFooterStyle} className="border-t border-[#b28a62]/35">
