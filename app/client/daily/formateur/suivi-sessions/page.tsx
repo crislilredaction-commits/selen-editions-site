@@ -82,10 +82,11 @@ export default function TrainerSessionFollowupPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [isLoadingList, setLoadingList] = useState(true);
+  const [isFollowupLoaded, setFollowupLoaded] = useState(false);
 
   const selectedSession = useMemo(() => sessions.find((session) => session.id === sessionId), [sessions, sessionId]);
   const stats = useMemo(() => ({
-    notes: entries.filter((entry) => entry.entry_type === "note").length,
     open: entries.filter((entry) => entry.entry_type !== "note" && entry.status === "open").length,
     critical: entries.filter((entry) => entry.entry_type !== "note" && entry.status === "open" && entry.level === "critical").length,
   }), [entries]);
@@ -108,7 +109,8 @@ export default function TrainerSessionFollowupPage() {
       setError("Cette session ne vous est pas affectée ou n’est plus disponible.");
       return;
     }
-    setSessionId((current) => current || requested);
+    // The bare URL is a list, never an implicit selection.
+    if (preferredSessionId) setSessionId(requested);
   }
 
   const loadSession = useCallback(async (id: string, signal?: AbortSignal) => {
@@ -125,6 +127,7 @@ export default function TrainerSessionFollowupPage() {
       setEntries(data.entries ?? []);
       setEnrolments(data.enrolments ?? []);
       setSupportNeeds(data.supportNeeds ?? []);
+      setFollowupLoaded(true);
       if (requestedEnrolmentId && (data.enrolments ?? []).some((item: Enrolment) => item.id === requestedEnrolmentId)) setEnrolmentId(requestedEnrolmentId);
     } catch {
       if (!signal?.aborted && activeSessionIdRef.current === id) setError("Chargement de la session impossible. Réessayez.");
@@ -134,7 +137,9 @@ export default function TrainerSessionFollowupPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const preferredSessionId = params.get("session") ?? "";
-    void Promise.resolve().then(() => loadSessions(preferredSessionId));
+    void Promise.resolve().then(() => loadSessions(preferredSessionId))
+      .catch(() => setError("Impossible de charger vos sessions."))
+      .finally(() => setLoadingList(false));
   }, []);
   useEffect(() => {
     activeSessionIdRef.current = sessionId;
@@ -143,6 +148,22 @@ export default function TrainerSessionFollowupPage() {
     void Promise.resolve().then(() => loadSession(sessionId, controller.signal));
     return () => controller.abort();
   }, [loadSession, sessionId]);
+
+  useEffect(() => {
+    if (!sessionId) return;
+    function openLinkedSection() {
+      const hash = window.location.hash;
+      if (!["#fiche-de-suivi", "#positionnement", "#ressources-et-evaluations"].includes(hash)) return;
+      const section = document.getElementById(hash.slice(1));
+      if (section instanceof HTMLDetailsElement) {
+        section.open = true;
+        section.scrollIntoView();
+      }
+    }
+    openLinkedSection();
+    window.addEventListener("hashchange", openLinkedSection);
+    return () => window.removeEventListener("hashchange", openLinkedSection);
+  }, [sessionId]);
 
   async function createEntry() {
     if (!sessionId || !summary.trim()) return setError("Choisissez une session et ajoutez un résumé.");
@@ -198,56 +219,41 @@ export default function TrainerSessionFollowupPage() {
     <main className="gazette-paper" style={styles.page}>
       <header style={styles.hero}>
         <p className="gazette-label" style={styles.eyebrow}>Selen Daily · Espace formateur</p>
-        <h1 style={styles.title}>Suivi de mes sessions</h1>
+        <h1 style={styles.title}>{selectedSession ? formationTitle(selectedSession) : "Mes sessions"}</h1>
         <p style={styles.lead}>
-          Consignez une note utile au suivi ou signalez un incident, un cas particulier ou une adaptation mise en place. Les notes restent dans le dossier sans créer de blocage de clôture.
+          {selectedSession ? `${formatDate(selectedSession.start_date)}${selectedSession.end_date ? ` → ${formatDate(selectedSession.end_date)}` : ""}` : "Ouvrez une session pour voir son avancement et choisir la rubrique à consulter."}
         </p>
-        <a href="#signer-ma-presence" style={styles.primaryLink}>Signer ma présence / émargement</a>
+        {selectedSession ? <><a href="/client/daily/formateur/suivi-sessions">← Toutes mes sessions</a><a href="#signer-ma-presence" style={styles.primaryLink}>Signer ma présence / émargement</a></> : null}
       </header>
 
       {error ? <p role="alert" style={styles.error}>{error}</p> : null}
       {message ? <p role="status" style={styles.success}>{message}</p> : null}
 
-      <section style={styles.summaryGrid} aria-label="Synthèse du suivi de la session">
-        <SummaryMetric label="Notes consignées" value={stats.notes} />
-        <SummaryMetric label="Situations ouvertes" value={stats.open} />
-        <SummaryMetric label="Situations critiques" value={stats.critical} emphasis={stats.critical > 0} />
-      </section>
-
-      <SelenCard>
-        <SelenCardTitle>Session concernée</SelenCardTitle>
-        <label style={styles.field}>
-          <span style={styles.label}>Session</span>
-          <select value={sessionId} onChange={(event) => {
-            // Purger synchroniquement les données de la session précédente avant de changer l'identifiant.
-            setEntries([]);
-            setEnrolments([]);
-            setSupportNeeds([]);
-            setEnrolmentId("");
-            setError("");
-            activeSessionIdRef.current = event.target.value;
-            setSessionId(event.target.value);
-          }} style={styles.input}>
-            <option value="">Choisir une session</option>
-            {sessions.map((session) => (
-              <option key={session.id} value={session.id}>
-                {formationTitle(session)}{session.start_date ? ` · ${formatDate(session.start_date)}` : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        {selectedSession ? (
-          <p style={styles.sessionMeta}>
-            {formatDate(selectedSession.start_date)}{selectedSession.end_date ? ` → ${formatDate(selectedSession.end_date)}` : ""}
-          </p>
-        ) : null}
-        {sessionId ? <TrainerPedagogicalTools key={sessionId} sessionId={sessionId} enrolments={enrolments} /> : (
-          <p id="signer-ma-presence" role="status" style={styles.attendanceNotice}>Choisissez d’abord une session affectée pour accéder à votre émargement personnel.</p>
-        )}
-      </SelenCard>
+      {!selectedSession ? (
+        <SelenCard>
+          <SelenCardTitle>Toutes mes sessions affectées</SelenCardTitle>
+          {isLoadingList ? <p role="status">Chargement de vos sessions…</p> : error && sessions.length === 0 ? null : sessions.length === 0 ? <p>Aucune session affectée pour le moment.</p> :
+            <ul style={styles.sessionList}>{sessions.map((session) => <li key={session.id}>
+              <a style={styles.sessionLink} href={`?session=${encodeURIComponent(session.id)}`}>
+                <strong>{formationTitle(session)}</strong>
+                <span>{formatDate(session.start_date)}{session.end_date && session.end_date !== session.start_date ? ` → ${formatDate(session.end_date)}` : ""}</span>
+              </a>
+            </li>)}</ul>}
+        </SelenCard>
+      ) : (
+        <>
+          <h2 style={styles.sectionTitle}>Avancement de la session</h2>
+          {isFollowupLoaded ? <section style={styles.summaryGrid} aria-label="Synthèse administrative de la session">
+            <SummaryMetric label="Apprenants actifs" value={enrolments.length} />
+            <SummaryMetric label="Positionnements terminés" value={enrolments.filter((entry) => entry.positioning_status === "completed").length} />
+            <SummaryMetric label="Situations ouvertes" value={stats.open} emphasis={stats.critical > 0} />
+          </section> : null}
+          <TrainerPedagogicalTools key={sessionId} sessionId={sessionId} enrolments={enrolments} />
+        </>
+      )}
 
       {sessionId ? (
-        <section style={styles.section} aria-labelledby="session-learners-title">
+        <details id="positionnement" open={requestedEnrolmentId ? true : undefined} style={styles.section}><summary style={styles.disclosure}>Apprenants et positionnements</summary>
           <SelenCard>
             <SelenCardTitle><span id="session-learners-title">Apprenants de la session</span></SelenCardTitle>
             <p style={styles.help}>Fiches en lecture seule, limitées à vos sessions affectées. Les coordonnées et adaptations affichées servent uniquement au suivi pédagogique.</p>
@@ -270,11 +276,11 @@ export default function TrainerSessionFollowupPage() {
               </div>
             )}
           </SelenCard>
-        </section>
+        </details>
       ) : null}
 
       {sessionId ? (
-        <section style={styles.section}>
+        <details id="fiche-de-suivi" style={styles.section}><summary style={styles.disclosure}>Fiche de suivi · ajouter une entrée</summary>
           <SelenCard>
             <SelenCardTitle>Ajouter au suivi</SelenCardTitle>
             <p style={styles.help}>
@@ -336,11 +342,11 @@ export default function TrainerSessionFollowupPage() {
               </SelenButton>
             </div>
           </SelenCard>
-        </section>
+        </details>
       ) : null}
 
       {sessionId ? (
-        <section style={styles.historySection}>
+        <details style={styles.historySection}><summary style={styles.disclosure}>Fiche de suivi · historique</summary>
           <div>
             <h2 style={styles.sectionTitle}>Historique</h2>
             <p style={styles.help}>Les éléments les plus récents sont affichés en premier.</p>
@@ -380,7 +386,7 @@ export default function TrainerSessionFollowupPage() {
               );
             })}
           </div>
-        </section>
+        </details>
       ) : null}
     </main>
   );
@@ -391,15 +397,24 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
   const [loadError,setLoadError]=useState("");
   const [signatureMessage,setSignatureMessage]=useState(""),[signatureError,setSignatureError]=useState("");
   const [trainerSignatures,setTrainerSignatures]=useState<TrainerSignature[]>([]),[signatureSlot,setSignatureSlot]=useState(""),[signatureData,setSignatureData]=useState(""),[signatureConsent,setSignatureConsent]=useState(false);
+  const [uploadKind, setUploadKind] = useState("resource");
   const signatureBusy=useRef(false);
   const attendanceSection=useRef<HTMLElement>(null);
   const externalEvaluationRequestId=useRef(crypto.randomUUID());
   const refresh=useCallback(async(signal?:AbortSignal)=>{try{const r=await fetch(`/api/client/daily/trainer-session-workspace?session_id=${encodeURIComponent(sessionId)}`,{cache:"no-store",signal});const d=await r.json().catch(()=>({}));if(signal?.aborted)return;if(!r.ok){setLoadError(d.error??"Suivi des présences indisponible.");return}setSlots(d.slots??[]);setRecords(d.records??[]);setDocuments(d.documents??[]);setTrainerSignatures(d.trainer_signatures??[]);setLoadError("")}catch{if(!signal?.aborted)setLoadError("Suivi des présences indisponible.")}},[sessionId]);
   useEffect(()=>{const controller=new AbortController();void refresh(controller.signal);return()=>controller.abort()},[refresh]);
   useEffect(() => {
-    if (window.location.hash === `#${TRAINER_ATTENDANCE_ANCHOR}`) attendanceSection.current?.scrollIntoView();
+    function openAttendance() {
+      if (window.location.hash !== `#${TRAINER_ATTENDANCE_ANCHOR}`) return;
+      const details = attendanceSection.current?.closest("details");
+      if (details) details.open = true;
+      attendanceSection.current?.scrollIntoView();
+    }
+    openAttendance();
+    window.addEventListener("hashchange", openAttendance);
+    return () => window.removeEventListener("hashchange", openAttendance);
   }, [sessionId, loadError]);
-  async function upload(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setMessage("");const fd=new FormData(event.currentTarget);fd.set("session_id",sessionId);if(fd.get("kind")==="external_evaluation")fd.set("request_id",externalEvaluationRequestId.current);const r=await fetch("/api/client/daily/trainer-session-workspace",{method:"POST",body:fd});const d=await r.json().catch(()=>({}));setBusy(false);setMessage(r.ok?"Document enregistré dans la session.":d.error??"Import impossible.");if(r.ok){(event.currentTarget as HTMLFormElement).reset();externalEvaluationRequestId.current=crypto.randomUUID();await refresh()}}
+  async function upload(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setMessage("");const fd=new FormData(event.currentTarget);fd.set("session_id",sessionId);if(fd.get("kind")==="external_evaluation")fd.set("request_id",externalEvaluationRequestId.current);const r=await fetch("/api/client/daily/trainer-session-workspace",{method:"POST",body:fd});const d=await r.json().catch(()=>({}));setBusy(false);setMessage(r.ok?"Document enregistré dans la session.":d.error??"Import impossible.");if(r.ok){(event.currentTarget as HTMLFormElement).reset();externalEvaluationRequestId.current=crypto.randomUUID();setUploadKind("resource");await refresh()}}
   async function signPresence(){
     setSignatureError("");setSignatureMessage("");
     if(getStoredAssistanceToken()){setSignatureError("La signature personnelle nécessite votre propre compte formateur, sans délégation.");return;}
@@ -415,6 +430,7 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
   if(loadError)return <div role="alert"><p>{loadError}</p><button type="button" onClick={()=>void refresh()}>Réessayer le chargement des présences</button></div>;
   const unsignedSlots=slots.filter(slot=>!trainerSignatures.some(doc=>doc.metadata?.slot_id===slot.id));
   return <div style={{display:"grid",gap:12,marginTop:16}}>
+    <details><summary style={styles.disclosure}>Émargement · {slots.length ? `${slots.length - unsignedSlots.length}/${slots.length} créneaux signés par vous` : "aucun créneau connu"}</summary>
     <section ref={attendanceSection} id="signer-ma-presence" aria-labelledby="trainer-signature-title" style={styles.attendancePanel}>
       <p className="gazette-label" style={styles.eyebrow}>Émargement formateur</p>
       <h3 id="trainer-signature-title" style={styles.attendanceTitle}>Signer ma présence / émargement</h3>
@@ -427,7 +443,8 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
       {signatureError?<p role="alert" style={styles.error}>{signatureError}</p>:null}
       {signatureMessage?<p role="status" style={styles.success}>{signatureMessage}</p>:null}
       {trainerSignatures.map(doc=><p key={doc.id} style={styles.sessionMeta}>Créneau {slots.find(slot=>slot.id===doc.metadata?.slot_id)?.slot_date} · votre signature a été enregistrée le {new Date(doc.signed_at).toLocaleString("fr-FR")}</p>)}
-    </section>
+    </section></details>
+    <details id="ressources-et-evaluations"><summary style={styles.disclosure}>Ressources, documents et évaluations</summary>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:8}}>
       <div style={styles.metricCard}><span style={styles.metricLabel}>Créneaux d’émargement</span><strong>{slots.length}</strong></div>
       <div style={styles.metricCard}><span style={styles.metricLabel}>Présences recueillies</span><strong>{records.filter(r=>r.status==="present").length}</strong></div>
@@ -435,14 +452,14 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
     </div>
     <form onSubmit={upload} style={{display:"grid",gap:8,padding:12,border:"1px solid var(--sepia-mid)",borderRadius:12}}>
       <strong>Ressource, feuille papier ou évaluation externe</strong>
-      <select name="kind" required style={styles.input}><option value="resource">Ressource pédagogique</option><option value="attendance_paper">Feuille d’émargement signée</option><option value="external_evaluation">Évaluation externe</option></select>
+      <select name="kind" value={uploadKind} onChange={(event) => setUploadKind(event.target.value)} required style={styles.input}><option value="resource">Ressource pédagogique</option><option value="attendance_paper">Feuille d’émargement signée</option><option value="external_evaluation">Évaluation externe</option><option value="external_positioning">Positionnement externe</option></select>
       <input name="title" placeholder="Titre du document" style={styles.input}/>
       <label style={styles.field}><span style={styles.label}>Disponible à partir de (ressource)</span><input name="available_from" type="datetime-local" style={styles.input}/><small style={styles.help}>Laissez vide pour rendre la ressource disponible immédiatement.</small></label>
-      <select name="enrolment_id" style={styles.input}><option value="">Session entière</option>{enrolments.map(e=><option key={e.id} value={e.id}>{learnerName(e)}</option>)}</select>
+      <select name="enrolment_id" required={uploadKind === "external_positioning"} style={styles.input}><option value="">{uploadKind === "external_positioning" ? "Choisir l’apprenant" : "Session entière"}</option>{enrolments.map(e=><option key={e.id} value={e.id}>{learnerName(e)}</option>)}</select>
       <select name="slot_id" style={styles.input}><option value="">Créneau si preuve d’émargement</option>{slots.map(s=><option key={s.id} value={s.id}>{s.slot_date} · {String(s.starts_at).slice(0,5)}-{String(s.ends_at).slice(0,5)} {s.label??""}</option>)}</select>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}><input name="score" type="number" min="0" max="20" step=".25" placeholder="Note /20 (évaluation)" style={styles.input}/><select name="acquisition_level" style={styles.input}><option value="">Niveau d’acquisition requis pour une évaluation</option><option value="acquis">Acquis</option><option value="en_cours">En cours d’acquisition</option><option value="non_acquis">Non acquis</option></select></div>
       <textarea name="comment" rows={2} placeholder="Commentaire / résultat / précision" style={styles.textarea}/>
-      <input name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
+      <input name="file" type="file" required accept={uploadKind === "resource" ? ".pdf,.png,.jpg,.jpeg,.doc,.docx,.ppt,.pptx" : ".pdf,.png,.jpg,.jpeg"} />
       <button disabled={busy} style={{padding:10,fontWeight:800}}>{busy?"Import…":"Importer dans la session"}</button>{message?<small>{message}</small>:null}
     </form>
     {documents.length ? <div style={{display:"grid",gap:8}}><strong>Documents importés</strong>{documents.map(document=>{
@@ -450,8 +467,9 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
       const learner=enrolments.find(item=>item.id===document.enrolment_id);
       const availableFrom=typeof metadata.available_from==="string"?metadata.available_from:"";
       const author=typeof metadata.trainer_name==="string"?metadata.trainer_name:"";
-      return <article key={document.id} style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",padding:10,border:"1px solid var(--sepia-mid)",borderRadius:10}}><div><strong>{document.logical_name}</strong><p style={styles.entryMeta}>{document.document_type==="trainer_resource"?"Ressource pédagogique":document.document_type==="attendance_paper_evidence"?"Preuve d’émargement":"Évaluation externe"}{learner?` · ${learnerName(learner)}`:" · session entière"}{author?` · ${author}`:""} · importé le {new Date(document.created_at).toLocaleString("fr-FR")}{availableFrom?` · disponible le ${new Date(availableFrom).toLocaleString("fr-FR")}`:""}</p></div><a href={`/api/client/daily/trainer-session-workspace/document?session_id=${encodeURIComponent(sessionId)}&id=${encodeURIComponent(document.id)}`} target="_blank" rel="noreferrer">Consulter</a></article>})}</div>:null}
+      return <article key={document.id} style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",padding:10,border:"1px solid var(--sepia-mid)",borderRadius:10}}><div><strong>{document.logical_name}</strong><p style={styles.entryMeta}>{document.document_type==="trainer_resource"?"Ressource pédagogique":document.document_type==="attendance_paper_evidence"?"Preuve d’émargement":document.document_type==="positioning_evidence"?"Positionnement externe":"Évaluation externe"}{learner?` · ${learnerName(learner)}`:" · session entière"}{author?` · ${author}`:""} · importé le {new Date(document.created_at).toLocaleString("fr-FR")}{availableFrom?` · disponible le ${new Date(availableFrom).toLocaleString("fr-FR")}`:""}</p></div><a href={`/api/client/daily/trainer-session-workspace/document?session_id=${encodeURIComponent(sessionId)}&id=${encodeURIComponent(document.id)}`} target="_blank" rel="noreferrer">Consulter</a></article>})}</div>:null}
     {slots.length && enrolments.length ?<a href={`/api/client/daily/trainer-session-workspace/attendance-sheet?session_id=${encodeURIComponent(sessionId)}`} target="_blank" rel="noreferrer">Télécharger la feuille d’émargement préremplie</a>:null}
+    </details>
   </div>
 }
 
@@ -465,6 +483,9 @@ function SummaryMetric({ label, value, emphasis = false }: { label: string; valu
 }
 
 const styles: Record<string, React.CSSProperties> = {
+  disclosure: { cursor: "pointer", marginBottom: ".5rem", padding: ".8rem", border: "1px solid var(--sepia-mid)", borderRadius: 12, fontWeight: 800, background: "var(--paper)" },
+  sessionList: { listStyle: "none", padding: 0, display: "grid", gap: ".65rem" },
+  sessionLink: { display: "grid", gap: ".35rem", minHeight: 44, padding: ".75rem", border: "1px solid var(--sepia-mid)", borderRadius: 10, color: "var(--ink)" },
   page: { maxWidth: 1080, margin: "0 auto", padding: "2rem 1rem 4rem", color: "var(--ink)" },
   hero: { display: "grid", gap: ".45rem", padding: "1.35rem", marginBottom: "1rem", border: "1px solid var(--sepia-mid)", borderRadius: 18, background: "var(--paper)" },
   eyebrow: { margin: 0, color: "var(--rust)" },

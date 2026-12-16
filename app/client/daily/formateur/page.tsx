@@ -79,6 +79,7 @@ export default function TrainerHome() {
 
   const today = parisCivilDate(new Date());
   const upcoming = nextAssignedTrainerSessions(sessions ?? [], today);
+  const current = upcoming.filter((session) => session.start_date && session.start_date <= today);
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12 pt-6 md:px-6 md:pt-8">
       <header className="gazette-card p-5 md:p-8">
@@ -89,6 +90,21 @@ export default function TrainerHome() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid content-start gap-5">
+          {current.length ? <section className="gazette-card p-5 md:p-7" aria-labelledby="trainer-current-title">
+            <h2 id="trainer-current-title" className="text-2xl font-bold">{current.length === 1 ? "Session en cours" : "Sessions en cours"}</h2>
+            <div className="mt-4 grid gap-3">{current.map((session) => {
+              const detail = `${followup}?session=${encodeURIComponent(session.id)}`;
+              return <article key={session.id} className="grid gap-3 border border-[#b28a62]/35 p-4">
+                <TrainerLink href={detail} title={trainerSessionTitle(session)} detail={formatTrainerSessionDate(session.start_date, session.end_date)} />
+                <div className="flex flex-wrap gap-x-4">
+                  <a className="inline-flex min-h-11 items-center underline" href={`${detail}#fiche-de-suivi`}>Fiche de suivi</a>
+                  <a className="inline-flex min-h-11 items-center underline" href={`${detail}#signer-ma-presence`}>Émargements</a>
+                  <a className="inline-flex min-h-11 items-center underline" href={`${detail}#positionnement`}>Positionnements</a>
+                  <a className="inline-flex min-h-11 items-center underline" href={`${detail}#ressources-et-evaluations`}>Ressources et évaluations</a>
+                </div>
+              </article>;
+            })}</div>
+          </section> : null}
           <section className="gazette-card p-5 md:p-7" aria-labelledby="trainer-sessions-title">
             <h2 id="trainer-sessions-title" className="text-2xl font-bold">Mes prochaines sessions</h2>
             {sessionsError ? <p role="alert" className="mt-3 text-[#8a4b24]">{sessionsError}</p> :
