@@ -9,7 +9,7 @@ import DailyGrimoire from "@/components/daily/DailyGrimoire";
 export default function DailyClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isDashboard = pathname === "/client/daily";
-  const isStandaloneFlow = pathname === "/client/daily/onboarding" || pathname === "/client/daily/invitation";
+  const isStandaloneFlow = pathname === "/client/daily/onboarding" || pathname === "/client/daily/invitation" || pathname === "/client/daily/choisir";
   const showDashboardBack = !isDashboard && !isStandaloneFlow;
   const showFriendlyBanner = !isStandaloneFlow;
   const showClaimLink = !isStandaloneFlow && pathname !== "/client/daily/reclamations";
