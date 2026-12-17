@@ -325,6 +325,10 @@ export async function POST(request: Request, { params }: Params) {
     }
     if (current?.status === "present") return attendanceJson({ ok: true, alreadySigned: true, signedAt: current.signed_at });
 
+    if (!correction && (current?.signed_at || current?.signature_storage_path)) {
+      return attendanceJson({ error: "Une preuve existe déjà pour ce créneau. Vérifiez son état dans votre espace." }, { status: 409 });
+    }
+
     const signedAt = new Date().toISOString();
     const signatureSha256 = hashAttendanceSignature(signature);
     const ipAddress = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || null;
@@ -408,7 +412,7 @@ export async function POST(request: Request, { params }: Params) {
       return attendanceJson({ ok: true, signedAt, submittedForReview: true, reviewState: "awaiting_validation", version });
     }
 
-    const { error: recordError } = await admin.from("daily_attendance_records").upsert({
+    const signedRecord = {
       organisation_id: access.organisation_id,
       session_id: access.session_id,
       slot_id: access.slot_id,
@@ -423,8 +427,22 @@ export async function POST(request: Request, { params }: Params) {
       user_agent: userAgent,
       evidence_metadata: { channel: access.channel, access_type: access.access_type, email_code_verified: access.access_type === "shared" },
       updated_at: signedAt,
-    }, { onConflict: "slot_id,enrolment_id" });
-    if (recordError) return attendanceJson({ error: "Enregistrement temporairement indisponible. Réessayez." }, { status: 500 });
+    };
+    // Two modes may sign the same row at once. Do not overwrite a winner
+    // selected after this request's initial read.
+    const committed = current?.id && current.updated_at
+      ? await admin.from("daily_attendance_records").update(signedRecord).eq("id", current.id)
+        .eq("organisation_id", access.organisation_id).eq("session_id", access.session_id)
+        .eq("slot_id", access.slot_id).eq("enrolment_id", identity.enrolment.id)
+        .eq("updated_at", current.updated_at).is("signed_at", null).is("signature_storage_path", null)
+        .select("id").maybeSingle()
+      : await admin.from("daily_attendance_records").upsert(signedRecord, { onConflict: "slot_id,enrolment_id", ignoreDuplicates: true })
+        .select("id").maybeSingle();
+    if (committed.error?.code === "23505" || (!committed.error && !committed.data)) {
+      await admin.storage.from("documents").remove([storagePath]).catch(() => {});
+      return attendanceJson({ error: "Cet émargement a changé. Rechargez la page pour voir si votre présence est déjà enregistrée." }, { status: 409 });
+    }
+    if (committed.error) return attendanceJson({ error: "Enregistrement temporairement indisponible. Réessayez." }, { status: 500 });
 
     await admin.from("daily_attendance_access_tokens").update({ last_used_at: signedAt }).eq("id", access.id);
     await refreshDailyAttendanceChecklist(admin, access.organisation_id, access.session_id);

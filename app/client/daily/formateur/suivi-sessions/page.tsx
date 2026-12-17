@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getStoredAssistanceToken } from "@/components/AgentAssistanceBanner";
 import ApplicationSignature from "@/components/daily/ApplicationSignature";
+import DailyTrainerSharedAttendance from "@/components/daily/DailyTrainerSharedAttendance";
 import SelenButton from "@/components/ui/SelenButton";
 import SelenCard, { SelenCardTitle } from "@/components/ui/SelenCard";
 import { dailyTrainerAttendancePath, selectDailyTrainerSession, TRAINER_ATTENDANCE_ANCHOR } from "@/lib/dailyAttendanceReminderLinks";
@@ -498,6 +499,7 @@ function TrainerPedagogicalTools({sessionId,enrolments}:{sessionId:string;enrolm
     {evaluationError ? <p role="status">Suivi des évaluations indisponible.</p> : evaluated ? (
       <ul>{enrolments.map(item => <li key={item.id}>{learnerName(item)} : {evaluated.includes(item.id) ? "Évaluation reçue" : "Non reçue"}</li>)}</ul>
     ) : <p role="status">Chargement des évaluations…</p>}
+    <DailyTrainerSharedAttendance key={sessionId} sessionId={sessionId} onSaved={() => void refresh()} />
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:8}}>
       <div style={styles.metricCard}><span style={styles.metricLabel}>Créneaux d’émargement</span><strong>{slots.length}</strong></div>
       <div style={styles.metricCard}><span style={styles.metricLabel}>Présences recueillies</span><strong>{records.filter(r=>r.status==="present").length}</strong></div>
