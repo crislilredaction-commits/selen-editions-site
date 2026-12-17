@@ -72,6 +72,10 @@ export default function DailyTrainerSharedAttendance({
     dialog.current?.close(); setChosen(null); setSignature(""); setConsent(false);
   }
 
+  function handBack() {
+    reset(); setError(""); setMessage("Rendez l’appareil au formateur.");
+  }
+
   async function save() {
     if (!chosen || !signature || !consent || !slotId || sending.current || getStoredAssistanceToken()) return;
     sending.current = true; setBusy(true); setError(""); setMessage("");
@@ -100,7 +104,11 @@ export default function DailyTrainerSharedAttendance({
   return <section style={panel} aria-labelledby="daily-shared-attendance-title">
     <h3 id="daily-shared-attendance-title">Faire signer les apprenants sur cet appareil</h3>
     <p>En présentiel, chacun peut signer ici sans se connecter, ou signer depuis son espace personnel.</p>
-    {!opened ? <button style={button} type="button" onClick={() => { setOpened(true); void getSlots(); }}>Ouvrir la feuille partagée</button> : <>
+    {message && !chosen ? <div>
+      <p role="status">{message}</p>
+      <button style={button} type="button" onClick={() => { setMessage(""); setLoadVersion(v => v + 1); }}>Reprendre la feuille (formateur)</button>
+    </div> : null}
+    {!chosen && !message && (!opened ? <button style={button} type="button" onClick={() => { setOpened(true); void getSlots(); }}>Ouvrir la feuille partagée</button> : <>
       {!slots.length ? <p role="status">Aucun créneau présentiel ouvert pour le moment.</p> :
         <label>Créneau <select value={slotId} onChange={e => { setSlotId(e.target.value); setError(""); setMessage(""); }}>
           <option value="">Choisir un créneau</option>
@@ -114,10 +122,9 @@ export default function DailyTrainerSharedAttendance({
           <button type="button" style={button} onClick={() => { setMessage(""); setError(""); setChosen(p); }}
             aria-label={`Identité vérifiée : faire signer ${p.name}`}>Identité vérifiée, faire signer</button> : "· À vérifier par l’organisme"}</li>)}</ul>
       </>}
-      {message && <p role="status">{message}</p>}
-      {error && !chosen && <p role="alert">{error}</p>}
-    </>}
-    {chosen && slot && roster && <dialog ref={dialog} onCancel={e => { e.preventDefault(); if (!sending.current) reset(); }}
+      {error && <p role="alert">{error}</p>}
+    </>)}
+    {chosen && slot && roster && <dialog ref={dialog} onCancel={e => { e.preventDefault(); if (!sending.current) handBack(); }}
       style={{ width: "min(90vw, 630px)", maxHeight: "90dvh", overflow: "auto", padding: 16 }}
       aria-labelledby="daily-shared-signature-title">
       <h3 id="daily-shared-signature-title">Votre signature · {chosen.name}</h3>
@@ -128,7 +135,7 @@ export default function DailyTrainerSharedAttendance({
       {error && <p role="alert">{error}</p>}
       <button type="button" style={button} disabled={busy || !signature || !consent || !roster.consentText}
         onClick={() => void save()}>{busy ? "Enregistrement…" : "Enregistrer ma signature"}</button>
-      <button type="button" style={button} disabled={busy} onClick={reset}>Annuler et rendre l’appareil</button>
+      <button type="button" style={button} disabled={busy} onClick={handBack}>Annuler et rendre l’appareil</button>
     </dialog>}
   </section>;
 }
