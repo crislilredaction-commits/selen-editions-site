@@ -3,6 +3,7 @@ import test from "node:test";
 import { loadTypeScript } from "./helpers/loadTypeScript.mjs";
 import { isActivePortalAttendanceToken, isValidPortalExpiry } from "../lib/daily/portalAttendanceAccess.mjs";
 
+const {isDailyPortalResourceVisible: visible}=loadTypeScript("lib/server/dailyPortalResourceVisibility.ts");
 const {resolveDailyResourceRelease: release}=loadTypeScript("lib/server/dailyResourceRelease.ts");
 const session={id:"session",organisation_id:"of",start_date:"2026-03-28",end_date:"2026-03-30"};
 const before=new Date("2026-03-27T13:40:00Z");
@@ -108,7 +109,7 @@ test("les vrais points de dépôt OF et formateur refusent avant d'écrire, puis
     form.set("file",new File(["%PDF-recette"],"recette.pdf",{type:"application/pdf"}));
     return new Request("https://recette.example/"+path,{method:"POST",body:form});
   };
-  for (const [path,kind] of [["learner-shared-documents",{scope:"session"}],["trainer-session-workspace",{kind:"resource"}]]) {
+  for (const [path,kind] of [["learner-shared-documents",{scope:"session",audience:"learner"}],["trainer-session-workspace",{kind:"resource"}]]) {
     const {POST}=loadTypeScript("app/api/client/daily/"+path+"/route.ts",deps,{File,Buffer,crypto});
     writes.length=0;
     assert.equal((await POST(make(path,{...kind,release_mode:"custom",available_from:"2026-03-29T02:25"}))).status,400);
@@ -117,5 +118,20 @@ test("les vrais points de dépôt OF et formateur refusent avant d'écrire, puis
     assert.equal(response.status,path==="trainer-session-workspace"?200:201,await response.text());
     assert.equal(writes.length,2);
     assert.equal(writes[1][1].metadata.available_from,"2026-03-29T22:00:00.000Z");
+    if (path === "learner-shared-documents") {
+      const row = writes[1][1];
+      assert.equal(row.metadata.resource_audience,"learner");
+      const check=(role,sessionId=session.id)=>visible({resource:row,role,sessionId,now:new Date("2026-03-31T12:00Z")});
+      assert.equal(check("learner"),true);
+      assert.equal(check("learner","another-session"),false);
+      assert.equal(check("enterprise"),false);
+      assert.equal(check("trainer"),false);
+      writes.length=0;
+      assert.equal((await POST(make(path,{scope:"organisation",audience:"learner"}))).status,403);
+      context.assisted=true;
+      assert.equal((await POST(make(path,kind))).status,403);
+      assert.deepEqual(writes,[]);
+      context.assisted=false;
+    }
   }
 });
