@@ -48,6 +48,7 @@ async function submit({ kind, file = positioningPdf, enrolment = learner, assign
   const form = new Map(Object.entries({ kind, file, enrolment_id: enrolment, session_id: session, resource_format: resourceFormat, resource_content: resourceContent, title: "Exercice", available_from: "2026-12-17T09:00:00+01:00" }));
   const route = loadTypeScript("app/api/client/daily/trainer-session-workspace/route.ts", {
     "next/server": { NextResponse: { json: (body, options) => ({ status: options?.status ?? 200, body }) } },
+    "@/lib/server/dailyResourceRelease": loadTypeScript("lib/server/dailyResourceRelease.ts"),
     "@/lib/dailyPedagogicalResource": loadTypeScript("lib/dailyPedagogicalResource.ts"),
     "@/lib/server/dailyTrainerPersonalSignature": { recordDailyTrainerPersonalSignature: unexpected },
     "@/lib/server/dailyEndEvaluationLifecycle": { refreshDailyEndEvaluationsChecklist: unexpected, tryEnsureDailyPosttrainingDocuments: unexpected },

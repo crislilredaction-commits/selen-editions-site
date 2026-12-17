@@ -23,6 +23,8 @@ test("une date personnalisée invalide, inexistante ou ambiguë ne publie jamais
   assert.equal(release("custom","2026-07-12T12:15",null,before).availableFrom,"2026-07-12T10:15:00.000Z");
   assert.equal(release("custom","2026-12-12T12:15",null,before).availableFrom,"2026-12-12T11:15:00.000Z");
   assert.equal(release("last_day","2026-07-12T12:15",session,before).ok,false);
+  assert.equal(release("","2026-12-17T09:00:00+01:00",null,before).availableFrom,"2026-12-17T08:00:00.000Z");
+  assert.equal(release("","2026-02-30T09:00:00+01:00",null,before).ok,false);
 });
 
 test("l'apprenant ne voit ni la ressource ni un lien de téléchargement avant la date",async()=>{

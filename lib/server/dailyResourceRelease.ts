@@ -24,8 +24,12 @@ export function resolveDailyResourceRelease(
 ): Release {
   const ok = (time: number): Release => ({ ok: true, availableFrom: new Date(time).toISOString() });
   if (mode === "custom" || (!mode && manual)) {
-    const time = parisUtc(manual);
-    return time === null
+    const explicit = !mode && /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/.exec(manual);
+    const wall = explicit ? new Date(explicit[1] + ":00Z") : null;
+    const time = explicit && wall && Number.isFinite(wall.getTime()) && wall.toISOString().slice(0, 16) === explicit[1]
+      ? Date.parse(manual)
+      : parisUtc(manual);
+    return time === null || !Number.isFinite(time)
       ? { ok: false, error: "Date ou heure invalide ou ambiguë (heure de Paris)." }
       : ok(time);
   }

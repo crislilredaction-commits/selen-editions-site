@@ -47,6 +47,7 @@ async function submit(db, overrides = {}) {
   for (const [key, value] of Object.entries(overrides)) values.set(key, value);
   const route = loadTypeScript("app/api/client/daily/trainer-session-workspace/route.ts", {
     "next/server": { NextResponse: { json: (body, options = {}) => ({ status: options.status ?? 200, body }) } },
+    "@/lib/server/dailyResourceRelease": loadTypeScript("lib/server/dailyResourceRelease.ts"),
     "@/lib/dailyPedagogicalResource": loadTypeScript("lib/dailyPedagogicalResource.ts"),
     "@/lib/server/dailyTrainerPersonalSignature": { recordDailyTrainerPersonalSignature() { throw new Error("Not expected"); } },
     "@/lib/server/dailyEndEvaluationLifecycle": { refreshDailyEndEvaluationsChecklist() {}, tryEnsureDailyPosttrainingDocuments() {} },
