@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DailySessionQualityReport } from "@/components/daily/DailySessionQualityReport";
 import { useEffect, useState } from "react";
 import LoadingMascot from "@/components/ui/LoadingMascot";
 import { assistanceFetch, withAssistanceToken } from "@/components/AgentAssistanceBanner";
@@ -18,6 +19,7 @@ export default function TrainerHome() {
   const [error, setError] = useState("");
   const [sessionsError, setSessionsError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [reportSessionId, setReportSessionId] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,6 +81,7 @@ export default function TrainerHome() {
 
   const today = parisCivilDate(new Date());
   const upcoming = nextAssignedTrainerSessions(sessions ?? [], today);
+  const current = upcoming.filter((session) => session.start_date && session.start_date <= today);
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12 pt-6 md:px-6 md:pt-8">
       <header className="gazette-card p-5 md:p-8">
@@ -87,8 +90,30 @@ export default function TrainerHome() {
         <p className="mt-3 text-[#5a4031]">{dashboard.name ? `Bonjour ${dashboard.name}. ` : ""}Retrouvez les sessions qui vous sont affectées, vos émargements et le suivi de vos formations.</p>
       </header>
 
+      <section className="gazette-card mt-5 p-5" aria-label="Signalements">
+        <DailySessionQualityReport endpoint="/api/client/daily/trainer-quality-reports"
+          sessionId={sessions?.length === 1 ? sessions[0].id : reportSessionId}
+          sessionOptions={sessions?.length !== 1 ? (sessions ?? []).map(session => ({ id: session.id, label: `${trainerSessionTitle(session)} · ${formatTrainerSessionDate(session.start_date, session.end_date)}` })) : undefined}
+          onSelectSession={setReportSessionId} />
+      </section>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid content-start gap-5">
+          {current.length ? <section className="gazette-card p-5 md:p-7" aria-labelledby="trainer-current-title">
+            <h2 id="trainer-current-title" className="text-2xl font-bold">{current.length === 1 ? "Session en cours" : "Sessions en cours"}</h2>
+            <div className="mt-4 grid gap-3">{current.map((session) => {
+              const detail = `${followup}?session=${encodeURIComponent(session.id)}`;
+              return <article key={session.id} className="grid gap-3 border border-[#b28a62]/35 p-4">
+                <TrainerLink href={detail} title={trainerSessionTitle(session)} detail={formatTrainerSessionDate(session.start_date, session.end_date)} />
+                <TrainerAttendanceProgress sessionId={session.id} />
+                <div className="flex flex-wrap gap-x-4">
+                  <a className="inline-flex min-h-11 items-center underline" href={`${detail}#fiche-de-suivi`}>Fiche de suivi</a>
+                  <a className="inline-flex min-h-11 items-center underline" href={`${detail}#signer-ma-presence`}>Émargements</a>
+                  <a className="inline-flex min-h-11 items-center underline" href={`${detail}#positionnement`}>Positionnements</a>
+                  <a className="inline-flex min-h-11 items-center underline" href={`${detail}#ressources-et-evaluations`}>Ressources et évaluations</a>
+                </div>
+              </article>;
+            })}</div>
+          </section> : null}
           <section className="gazette-card p-5 md:p-7" aria-labelledby="trainer-sessions-title">
             <h2 id="trainer-sessions-title" className="text-2xl font-bold">Mes prochaines sessions</h2>
             {sessionsError ? <p role="alert" className="mt-3 text-[#8a4b24]">{sessionsError}</p> :
@@ -139,4 +164,28 @@ function TrainerLink({ href, title, detail }: { href: string; title: string; det
       <span className="text-[#8a4b24]">→</span>
     </Link>
   );
+}
+
+
+function TrainerAttendanceProgress({ sessionId }: { sessionId: string }) {
+  type Counts = { trainerSigned: number; trainerExpected: number; learnerSigned: number; learnerExpected: number };
+  const [result, setResult] = useState<Counts | "indisponible" | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch(`/api/client/daily/trainer-attendance-progress?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error("Émargements indisponibles");
+        const counts = await response.json();
+        if (!controller.signal.aborted) setResult(counts);
+      } catch {
+        if (!controller.signal.aborted) setResult("indisponible");
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [sessionId]);
+  if (!result) return <p role="status">Chargement des émargements…</p>;
+  if (result === "indisponible") return <p>Avancement des émargements indisponible.</p>;
+  return <p>Créneaux signés : vous {result.trainerSigned}/{result.trainerExpected} · apprenants {result.learnerSigned}/{result.learnerExpected}.</p>;
 }

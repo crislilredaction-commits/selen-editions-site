@@ -32,6 +32,57 @@ export type Article = {
 // date de publication, mise à la une.
 export const articles: Article[] = [
   {
+    "slug": "cloture-annuelle-organisme-formation-2026",
+    "title": "Grand ménage de décembre : votre organisme de formation est-il devenu un musée du PDF ?",
+    "category": "Gestion quotidienne",
+    "excerpt": "Préparez 2027 avec sept conseils pour ranger vos dossiers de formation, gérer vos archives, respecter le RGPD et améliorer votre organisation.",
+    "publishedAt": "2026-12-16",
+    "coverImage": "/plum.png",
+    "coverAlt": "Plume de la Gazette Selen sur parchemin",
+    "featured": true,
+    "readingTime": "6 min",
+    "introduction": "*Par Plum', pour la Gazette Selen.*\n\nNous sommes à la mi-décembre. Vous envisagez de terminer tranquillement votre année, mais votre ordinateur semble abriter les vestiges de plusieurs civilisations administratives.\n\nDes conventions en triple exemplaire, des questionnaires de satisfaction oubliés, des dossiers d'apprenants de 2022 et un fichier mystérieusement baptisé « FINAL_V8_DEFINITIF_BON_CETTE_FOIS.pdf ».\n\nIl est temps de faire un peu de ménage.\n\nAttention cependant : ranger son organisme de formation ne consiste pas à sélectionner tous ses fichiers et à appuyer sur Supprimer avec l'enthousiasme d'un enfant devant un bouton rouge.\n\nVoici comment préparer 2027 sans sacrifier vos preuves administratives ni conserver inutilement des données personnelles.",
+    "sections": [
+      {
+        "title": "1. Organisez le procès de vos dossiers de formation",
+        "body": "Prenez vos sessions terminées en 2026 et examinez-les individuellement.\n\nPour chacune, vérifiez les documents applicables à votre prestation : contractualisation, justificatifs de réalisation, évaluations, satisfaction, facturation et éventuelles exigences du financeur.\n\nClassez ensuite vos dossiers selon trois situations :\n\n- **Complet :** prêt à être clôturé et archivé.\n- **Incomplet :** une action précise reste nécessaire.\n- **À vérifier :** une situation particulière nécessite une décision.\n\nUn dossier incomplet ne devient malheureusement pas complet parce qu'on le déplace dans un dossier intitulé « Archives »."
+      },
+      {
+        "title": "2. Libérez les documents pris en otage dans votre boîte mail",
+        "body": "Votre boîte de réception n'est pas un système documentaire. Même si elle contient désormais suffisamment de pièces jointes pour prétendre au statut de bibliothèque nationale.\n\nRecherchez les conventions signées, les justificatifs transmis par les apprenants, les échanges importants et les documents retournés par les formateurs.\n\nIntégrez les pièces nécessaires dans les dossiers correspondants, en conservant les éléments utiles à leur traçabilité.\n\nVous gagnerez un temps précieux lors de votre prochain contrôle."
+      },
+      {
+        "title": "3. Faites la paix avec le RGPD",
+        "body": "Deux catégories de formateurs existent : ceux qui suppriment tout par peur du RGPD et ceux qui conservent absolument tout par peur de Qualiopi.\n\nAucune de ces stratégies n'est satisfaisante.\n\nLe RGPD impose de limiter la conservation des données personnelles à ce qui est nécessaire. Certaines obligations légales ou nécessités administratives peuvent néanmoins justifier leur conservation ultérieure dans des conditions adaptées.\n\nLa CNIL distingue notamment l'utilisation courante et l'archivage intermédiaire, dont l'accès doit être limité aux personnes habilitées.\n\nAvant de supprimer un document, vérifiez donc sa finalité, les obligations applicables et les éventuelles exigences contractuelles.\n\n**L'astuce de Plum' :** créez un tableau de conservation documentaire plutôt que d'inventer une durée universelle pour tous vos fichiers.\n\n| Document | Durée applicable | Justification |\n|---|---|---|\n| Facture | 10 ans | Obligation comptable |\n| Feuille d'émargement | À déterminer | Obligations et financement applicables |\n| Candidature abandonnée | À déterminer | Finalité et nécessité de conservation |\n| Copie de travail inutile | À vérifier | Absence éventuelle de nécessité |\n\nAjoutez une date de réexamen pour chaque catégorie.\n\nLes durées non renseignées doivent être déterminées selon votre situation. Ce tableau est un modèle de travail, pas un référentiel réglementaire exhaustif."
+      },
+      {
+        "title": "4. Retrouvez les clés de votre organisme",
+        "body": "Qui possède encore un accès à votre espace documentaire ?\n\nVotre ancien sous-traitant ? Un formateur occasionnel ? Une personne qui vous avait aidé à configurer votre plateforme il y a dix-huit mois ?\n\nProfitez de décembre pour examiner les comptes utilisateurs, les dossiers partagés et les liens donnant accès à des documents personnels.\n\nRetirez les autorisations devenues inutiles et vérifiez que les personnes encore actives disposent uniquement des accès nécessaires.\n\nUn lien de partage oublié n'est pas un souvenir professionnel à conserver précieusement."
+      },
+      {
+        "title": "5. Faites parler vos questionnaires de satisfaction",
+        "body": "Vous avez collecté des questionnaires toute l'année. Félicitations.\n\nMais qu'avez-vous fait des réponses ?\n\nSélectionnez trois tendances récurrentes et transformez-les en actions concrètes pour 2027.\n\n| Retour des apprenants | Action envisagée |\n|---|---|\n| Supports trop volumineux | Créer des fiches synthétiques |\n| Manque de pratique | Ajouter un exercice autonome |\n| Informations d'accès difficiles à retrouver | Simplifier le courriel de convocation |\n\nConservez la trace de vos décisions et prévoyez un moyen d'en vérifier les effets.\n\nUn tableau affichant 98 % de satisfaction est agréable. Une amélioration réellement mise en œuvre est encore plus intéressante."
+      },
+      {
+        "title": "6. Préparez votre kit de redémarrage pour janvier",
+        "body": "Avant de fermer votre ordinateur, rassemblez les éléments nécessaires à votre première session de 2027 : modèles actualisés, programme, documents administratifs, ressources pédagogiques, modalités d'évaluation et coordonnées utiles.\n\nVérifiez également vos tarifs, vos conditions contractuelles et les informations que vous communiquez à vos futurs clients.\n\nVotre version de janvier vous remerciera.\n\nC'est probablement la seule personne à laquelle vous pouvez offrir un cadeau professionnel sans augmenter votre budget."
+      },
+      {
+        "title": "7. Le défi Selen : 45 minutes pour reprendre le contrôle",
+        "body": "Prenez votre café, fermez les réseaux sociaux et lancez votre chronomètre.\n\n### Mon grand rangement de décembre\n\n- ☐ **10 minutes :** identifier les dossiers de formation incomplets.\n- ☐ **10 minutes :** récupérer les documents importants égarés dans les courriels.\n- ☐ **5 minutes :** vérifier les accès et les liens de partage.\n- ☐ **10 minutes :** identifier trois pistes d'amélioration pour 2027.\n- ☐ **10 minutes :** préparer les documents nécessaires à la première session de janvier.\n\n### Votre score\n\n**0 à 1 case cochée :** votre organisme est officiellement un site de fouilles archéologiques. Courage.\n\n**2 à 3 cases cochées :** les premières civilisations administratives commencent à retrouver un semblant d'organisation.\n\n**4 cases cochées :** vous êtes à deux doigts de partir en vacances sans penser à vos dossiers.\n\n**5 cases cochées :** Plum' vous décerne le diplôme totalement officieux de grand maître du rangement administratif.\n\nCe défi constitue un premier diagnostic, pas un audit complet. Les dossiers complexes et les vérifications réglementaires nécessiteront parfois davantage de temps."
+      },
+      {
+        "title": "Le mot de Plum'",
+        "body": "Un organisme de formation bien organisé n'est pas celui qui possède le plus de documents. C'est celui qui sait pourquoi il les conserve, où les retrouver et comment les utiliser.\n\nAlors, avant de prendre vos congés de fin d'année, offrez-vous un peu de tranquillité administrative.\n\nEt laissez enfin partir ce fichier « FINAL_V8 », après avoir vérifié qu'il ne contient rien d'indispensable, évidemment."
+      },
+      {
+        "title": "Sources officielles",
+        "body": "- CNIL, Les durées de conservation des données, 2 avril 2026 : https://www.cnil.fr/fr/passer-laction/les-durees-de-conservation-des-donnees\n- CNIL, Comment concilier les durées de conservation et les archives ?, 18 septembre 2019 : https://www.cnil.fr/fr/comment-concilier-les-durees-de-conservation-et-les-archives\n- CNIL, Guide pratique : les durées de conservation, 2020 : https://www.cnil.fr/sites/default/files/atoms/files/guide_durees_de_conservation.pdf\n- Règlement (UE) 2016/679 du 27 avril 2016, article 5 : https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=fr\n- Code de commerce, article L123-22, en vigueur depuis le 4 janvier 2003 : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006219327/2026-06-30"
+      }
+    ],
+    "conclusion": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Lil le 16 décembre 2026."
+  },
+  {
     "slug": "consignes-pedagogiques-accessibles-formateurs",
     "title": "Votre consigne est-elle compréhensible ou faut-il recruter un archéologue ?",
     "category": "Gestion quotidienne",

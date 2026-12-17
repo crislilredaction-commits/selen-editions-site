@@ -62,6 +62,7 @@ function makeRoute(path, assigned) {
     return { module: loadTypeScript(path, deps), get accesses() { return accesses; } };
   }
   Object.assign(deps, {
+    "@/lib/dailyPedagogicalResource": loadTypeScript("lib/dailyPedagogicalResource.ts"),
     "@/lib/server/dailyTrainerPersonalSignature": { recordDailyTrainerPersonalSignature() { throw new Error("No signature permitted"); } },
     "@/lib/server/dailyEndEvaluationLifecycle": { refreshDailyEndEvaluationsChecklist() {}, tryEnsureDailyPosttrainingDocuments() {} },
     "@/lib/server/dailyAttendanceChecklist": { refreshDailyAttendanceChecklist() {} },

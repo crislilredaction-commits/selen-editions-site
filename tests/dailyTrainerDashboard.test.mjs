@@ -21,7 +21,8 @@ test("le tableau de bord présente prochaines sessions et présences, avec le pr
 
 test("l’accueil ne lit que les sessions affectées via la liste existante, hors assistance", () => {
   assert.match(home, /if \(body\.assistance\) \{[\s\S]*?return;[\s\S]*?fetch\("\/api\/client\/daily\/trainer-followup", options\)/);
-  assert.doesNotMatch(home, /session_id=/);
+  assert.doesNotMatch(home, /trainer-followup\?|trainer-session-workspace/);
+  assert.match(home, /trainer-attendance-progress\?session_id=/);
   assert.match(home, /encodeURIComponent\(session\.id\)/);
   assert.match(home, /sessionsError \? <p role="alert"/);
 });
@@ -53,6 +54,7 @@ test("le vrai composant charge les sessions personnelles sans détails apprenant
         useState(initial) { const i = index++; if (!(i in state)) state[i] = initial; return [state[i], value => state[i] = value]; },
       },
       "next/link": { default: () => null },
+      "@/components/daily/DailySessionQualityReport": { DailySessionQualityReport: () => null },
       "@/components/ui/LoadingMascot": { default: () => null },
       "@/components/AgentAssistanceBanner": {
         withAssistanceToken: path => path,

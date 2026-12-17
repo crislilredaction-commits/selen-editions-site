@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAssignedDailyTrainerSession, getDailyTrainerWorkspaceContext } from "@/lib/server/dailyTrainerWorkspaceContext";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const TYPES = ["trainer_resource", "attendance_paper_evidence", "learning_assessment_evidence"];
+const TYPES = ["trainer_resource", "attendance_paper_evidence", "learning_assessment_evidence", "positioning_evidence"];
 const PRIVATE_HEADERS = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const privateJson = (error: string, status: number) => NextResponse.json({ error }, { status, headers: PRIVATE_HEADERS });
 
