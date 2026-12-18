@@ -25,6 +25,12 @@ export default function Footer() {
               des organismes de formation et la certification Qualiopi.
             </p>
             <p className="mt-2 gazette-byline">Ensemble depuis 2017</p>
+            <a
+              href="https://www.facebook.com/profile.php?id=61597753920165"
+              className="mt-3 inline-flex items-center gap-2 rounded-sm py-1 text-sm font-medium text-[#6e4a32] underline underline-offset-4 hover:text-[#3e2a1f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a4b24]"
+            >
+              Selen Éditions sur Facebook <span aria-hidden="true">→</span>
+            </a>
           </div>
 
           <div className="relative md:pl-4 md:before:absolute md:before:left-0 md:before:top-2 md:before:bottom-2 md:before:w-px md:before:bg-gradient-to-b md:before:from-transparent md:before:via-[#b28a62]/40 md:before:to-transparent">

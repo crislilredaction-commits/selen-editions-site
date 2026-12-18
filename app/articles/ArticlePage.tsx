@@ -7,6 +7,7 @@ import {
   type Article,
 } from "@/lib/articles";
 import Link from "next/link";
+import GazetteProse from "./GazetteProse";
 
 type ArticlePageProps = {
   article: Article;
@@ -47,9 +48,6 @@ export default function ArticlePage({ article }: ArticlePageProps) {
             {article.title}
           </h1>
 
-          <p className="mx-auto mt-6 max-w-3xl text-base md:text-xl leading-7 md:leading-8 text-[#5a4031]">
-            {article.introduction}
-          </p>
         </div>
       </section>
 
@@ -75,6 +73,8 @@ export default function ArticlePage({ article }: ArticlePageProps) {
               </span>
             </div>
 
+          <GazetteProse text={article.introduction} className="mb-9 border-b border-[#b28a62]/30 pb-8 text-base leading-7 text-[#5a4031] sm:text-lg" />
+
           <div className="space-y-8">
             {article.sections.map(({ title, body }) => (
               <section
@@ -85,21 +85,24 @@ export default function ArticlePage({ article }: ArticlePageProps) {
                   {title}
                 </h2>
 
-                <p className="mt-4 leading-7 md:leading-8 text-[#5a4031]">
-                  {body}
-                </p>
+                <GazetteProse text={body} className="mt-4 leading-7 md:leading-8 text-[#5a4031]" />
               </section>
             ))}
 
-            <div className="border border-[#b28a62]/30 bg-white/35 p-5 md:p-6">
-              <p className="gazette-label">À retenir</p>
-              <p className="mt-4 font-['Playfair_Display'] text-2xl md:text-3xl font-semibold leading-snug text-[#8a4b24]">
-                {article.conclusion}
-              </p>
-            </div>
+            {article.conclusion.trim() ? (
+              <div className="border border-[#b28a62]/30 bg-white/35 p-4 sm:p-5">
+                <p className="gazette-label">À retenir</p>
+                <GazetteProse text={article.conclusion} className="mt-2 text-base leading-7 text-[#5a4031]" />
+              </div>
+            ) : null}
             </div>
           </div>
         </div>
+        {article.humanValidated ? (
+          <footer className="mt-4 px-1 text-xs leading-5 text-[#6b513d]">
+            Validation humaine
+          </footer>
+        ) : null}
       </article>
 
       <section className="mx-auto max-w-4xl px-4 md:px-6 pb-16 md:pb-20">

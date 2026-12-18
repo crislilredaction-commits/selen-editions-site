@@ -23,6 +23,7 @@ export type Article = {
   introduction: string;
   sections: ArticleSection[];
   conclusion: string;
+  humanValidated?: boolean;
 };
 
 // TODO futur : remplacer cette source statique par les articles publiés depuis Selen Studio.
@@ -41,7 +42,7 @@ export const articles: Article[] = [
     "coverAlt": "Plume de la Gazette Selen sur parchemin",
     "featured": true,
     "readingTime": "7 min",
-    "introduction": "*Par Plum', pour la Gazette Selen.*\n\nLes vacances scolaires de fin d'année commencent ce samedi 19 décembre en métropole, avec une reprise le 4 janvier 2027. Les formateurs indépendants, eux, entretiennent parfois une relation beaucoup plus abstraite avec la notion de vacances.\n\nCette année, la Gazette Selen a donc décidé de publier son propre catalogue de cadeaux.\n\nPas de chaussettes, de bougies parfumées ou de coffrets de chocolats. Nous avons imaginé les inventions dont rêvent secrètement les professionnels de la formation.\n\nMalheureusement, elles n'existent pas encore. Mais Plum' vous propose quelques solutions de remplacement, disponibles immédiatement et sans piles.",
+    "introduction": "Les vacances scolaires de fin d'année commencent ce samedi 19 décembre en métropole, avec une reprise le 4 janvier 2027. Les formateurs indépendants, eux, entretiennent parfois une relation beaucoup plus abstraite avec la notion de vacances.\n\nCette année, la Gazette Selen a donc décidé de publier son propre catalogue de cadeaux.\n\nPas de chaussettes, de bougies parfumées ou de coffrets de chocolats. Nous avons imaginé les inventions dont rêvent secrètement les professionnels de la formation.\n\nMalheureusement, elles n'existent pas encore. Mais Plum' vous propose quelques solutions de remplacement, disponibles immédiatement et sans piles.",
     "sections": [
       {
         "title": "1. Le traducteur universel de demandes clients",
@@ -84,7 +85,8 @@ export const articles: Article[] = [
         "body": "Ministère de l’Éducation nationale, calendrier scolaire 2026-2027, consulté le 18 décembre 2026 : https://www.education.gouv.fr/calendrier-scolaire-toutes-les-dates-des-cours-et-des-vacances-100148?annee=58&zone=0"
       }
     ],
-    "conclusion": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Lil le 18 décembre 2026."
+    "conclusion": "",
+    "humanValidated": true
   },
   {
     "slug": "cloture-annuelle-organisme-formation-2026",
@@ -96,7 +98,7 @@ export const articles: Article[] = [
     "coverAlt": "Plume de la Gazette Selen sur parchemin",
     "featured": true,
     "readingTime": "6 min",
-    "introduction": "*Par Plum', pour la Gazette Selen.*\n\nNous sommes à la mi-décembre. Vous envisagez de terminer tranquillement votre année, mais votre ordinateur semble abriter les vestiges de plusieurs civilisations administratives.\n\nDes conventions en triple exemplaire, des questionnaires de satisfaction oubliés, des dossiers d'apprenants de 2022 et un fichier mystérieusement baptisé « FINAL_V8_DEFINITIF_BON_CETTE_FOIS.pdf ».\n\nIl est temps de faire un peu de ménage.\n\nAttention cependant : ranger son organisme de formation ne consiste pas à sélectionner tous ses fichiers et à appuyer sur Supprimer avec l'enthousiasme d'un enfant devant un bouton rouge.\n\nVoici comment préparer 2027 sans sacrifier vos preuves administratives ni conserver inutilement des données personnelles.",
+    "introduction": "Nous sommes à la mi-décembre. Vous envisagez de terminer tranquillement votre année, mais votre ordinateur semble abriter les vestiges de plusieurs civilisations administratives.\n\nDes conventions en triple exemplaire, des questionnaires de satisfaction oubliés, des dossiers d'apprenants de 2022 et un fichier mystérieusement baptisé « FINAL_V8_DEFINITIF_BON_CETTE_FOIS.pdf ».\n\nIl est temps de faire un peu de ménage.\n\nAttention cependant : ranger son organisme de formation ne consiste pas à sélectionner tous ses fichiers et à appuyer sur Supprimer avec l'enthousiasme d'un enfant devant un bouton rouge.\n\nVoici comment préparer 2027 sans sacrifier vos preuves administratives ni conserver inutilement des données personnelles.",
     "sections": [
       {
         "title": "1. Organisez le procès de vos dossiers de formation",
@@ -135,7 +137,8 @@ export const articles: Article[] = [
         "body": "- CNIL, Les durées de conservation des données, 2 avril 2026 : https://www.cnil.fr/fr/passer-laction/les-durees-de-conservation-des-donnees\n- CNIL, Comment concilier les durées de conservation et les archives ?, 18 septembre 2019 : https://www.cnil.fr/fr/comment-concilier-les-durees-de-conservation-et-les-archives\n- CNIL, Guide pratique : les durées de conservation, 2020 : https://www.cnil.fr/sites/default/files/atoms/files/guide_durees_de_conservation.pdf\n- Règlement (UE) 2016/679 du 27 avril 2016, article 5 : https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=fr\n- Code de commerce, article L123-22, en vigueur depuis le 4 janvier 2003 : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006219327/2026-06-30"
       }
     ],
-    "conclusion": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Lil le 16 décembre 2026."
+    "conclusion": "",
+    "humanValidated": true
   },
   {
     "slug": "consignes-pedagogiques-accessibles-formateurs",
@@ -186,7 +189,8 @@ export const articles: Article[] = [
         "body": "L'inclusion ne devrait pas disparaître du calendrier le 4 décembre au matin.\n\nLes méthodes proposées ici sont des pistes pédagogiques, et non une liste exhaustive d'obligations réglementaires ou une garantie de conformité Qualiopi.\n\nLe véritable objectif reste de permettre à chacun de comprendre la tâche, d'accéder aux ressources nécessaires et de développer ses compétences dans des conditions adaptées.\n\nUne bonne consigne ne devrait jamais nécessiter un diplôme supplémentaire pour être comprise.\n\n**Sources officielles**\n\n- Nations Unies, Journée internationale des personnes handicapées, édition du 3 décembre 2026 : https://www.un.org/en/observances/day-of-persons-with-disabilities\n- Nations Unies, historique de la journée internationale instaurée en 1992 : https://www.un.org/en/observances/day-of-persons-with-disabilities/background"
       }
     ],
-    "conclusion": "Transparence éditoriale : article préparé avec assistance IA et publication validée par Selen Éditions le 3 décembre 2026."
+    "conclusion": "",
+    "humanValidated": true
   },
   {
     "slug": "escape-game-objectifs-pedagogiques-evaluation",
@@ -233,7 +237,8 @@ export const articles: Article[] = [
         "body": "Consacrez cinq minutes à sélectionner trois objectifs, cinq à écrire les tâches observables, cinq à définir les critères et cinq à vérifier que votre déroulé laisse réellement le temps de s’entraîner.\n\nLe Code du travail, article L6313-2, rattache l’action de formation à un parcours pédagogique visant un objectif professionnel. Ce cadre existe depuis le 1er janvier 2019. Notre escape game n’est ni une méthode imposée par la loi ni une grille officielle de certification : c’est un outil de conception pour rendre ce lien concret.\n\nVous avez gagné. La compétence n’était pas enfermée dans le classeur Qualiopi. Elle attendait simplement qu’on lui donne une occasion de se manifester.\n\n### Source officielle\n\n- Légifrance, Code du travail, article L6313-2, modifié par la loi n° 2018-771 du 5 septembre 2018, en vigueur depuis le 1er janvier 2019 ; version au 15 novembre 2026 : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037385657/2026-11-15\n\nLes situations et grilles sont des exemples pédagogiques fictifs."
       }
     ],
-    "conclusion": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Selen Éditions le 27 novembre 2026."
+    "conclusion": "",
+    "humanValidated": true
   },
   {
     "slug": "black-friday-budget-outils-formateur-independant",
@@ -276,7 +281,8 @@ export const articles: Article[] = [
         "body": "Choisissez un abonnement à examiner avant sa prochaine échéance et une tâche récurrente à simplifier. Avant toute résiliation, sauvegardez les données nécessaires et vérifiez vos engagements contractuels. Mesurez ensuite le temps réellement gagné pendant un mois.\n\nSi vous économisez 96 € par an en supprimant un doublon, vous pouvez garder cet argent, investir dans un support pédagogique plus utile ou financer une partie d'un outil réellement adapté. Vous n'êtes pas obligé de dépenser une économie pour qu'elle existe.\n\nLe Black Friday dure quelques jours. Vos abonnements, eux, ont parfois une remarquable espérance de vie. Achetez ce qui vous aide à former, pas ce qui vous donne une nouvelle interface à administrer.\n\n### Sources officielles\n\n- Service Public Entreprendre, « Affichage des prix : règles à respecter », consulté le 24 novembre 2026 : https://entreprendre.service-public.gouv.fr/vosdroits/F34344\n- Service Public Entreprendre, « Soldes : règles à respecter », fiche vérifiée le 21 janvier 2026, consultée le 24 novembre 2026 : https://entreprendre.service-public.gouv.fr/vosdroits/F24037\n\nLes exemples tarifaires et le barème sont fictifs et pédagogiques."
       }
     ],
-    "conclusion": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Selen Éditions le 24 novembre 2026."
+    "conclusion": "",
+    "humanValidated": true
   },
   {
     "slug": "formation-accessible-test-parcours-apprenant-30-minutes",
@@ -327,7 +333,8 @@ export const articles: Article[] = [
         "body": "À la fin de ces trente minutes, vous n'aurez pas résolu toutes les questions d'accessibilité. Vous aurez fait quelque chose de plus crédible qu'une promesse géante : identifié un obstacle, prévu une correction et préparé une réponse humaine.\n\nL'accessibilité ne commence pas quand une personne fournit un justificatif. Elle commence quand votre parcours laisse la possibilité de dire « j'ai besoin d'une autre façon de faire » sans se heurter à un mur administratif.\n\nEt si votre formulaire ne fonctionne qu'avec une souris, inutile d'accuser Mercure rétrograde. Le bouton est cassé. Réparez-le.\n\n---\n\n### Sources officielles et dates de référence\n\n- **Service Public**, « Quelles formations sont accessibles à une personne en situation de handicap ? », fiche **vérifiée le 25 juillet 2025** : https://www.service-public.gouv.fr/particuliers/vosdroits/F221\n- **Ministère du Travail**, « Référentiel national qualité | Guide de lecture Qualiopi », page **mise à jour le 30 octobre 2026**, présentant notamment la version de novembre 2026 : https://travail-emploi.gouv.fr/referentiel-national-qualite-guide-de-lecture-qualiopi\n- **Ministère du Travail**, « Apprentissage et handicap : un guide pour les employeurs et les apprentis », **publié le 28 mai 2025**, mis à jour le **18 août 2025** (pour les CFA et l'apprentissage) : https://travail-emploi.gouv.fr/apprentissage-et-handicap-un-guide-pour-les-employeurs-et-les-apprentis\n\n*Rédaction assistée par IA. Publication approuvée par Selen Éditions le 21 novembre 2026. Les exemples d'organisation sont des recommandations pratiques, pas des obligations réglementaires supplémentaires.*"
       }
     ],
-    "conclusion": "Transparence éditoriale : contenu préparé avec assistance IA et publication expressément approuvée par Selen Éditions le 21 novembre 2026."
+    "conclusion": "",
+    "humanValidated": true
   },
   {
     "slug": "questionnaire-satisfaction-formation-telecrochet-questions",
@@ -382,7 +389,8 @@ export const articles: Article[] = [
         "body": "Sept jours après votre prochaine session, ouvrez les réponses et consacrez quinze minutes à trois décisions : un point à conserver, un point à corriger, un point à vérifier lors de la session suivante. Inscrivez-les dans votre suivi qualité. Et si aucune réponse n'est arrivée, examinez d'abord la manière dont vous sollicitez les participants, plutôt que de conclure que tout le monde vous adore en silence.\n\nL'agrafeuse remet enfin son prix : le **Trophée de la Question Qui Sert à Quelque Chose**.\n\nLa morale ? Un questionnaire n'a pas besoin de faire cinquante lignes pour être sérieux. Il doit surtout provoquer autre chose qu'un « merci pour votre participation » automatique.\n\n---\n\n### Sources officielles et contrôle éditorial\n\n- Ministère du Travail, « Référentiel national qualité | Guide de lecture Qualiopi », mis à jour le **30 octobre 2026** : https://travail-emploi.gouv.fr/referentiel-national-qualite-guide-de-lecture-qualiopi\n- Ministère du Travail, « Qualiopi | Marque de certification qualité des prestataires de formation », mis à jour le **10 janvier 2024** : https://travail-emploi.gouv.fr/Qualiopi-Marque-de-certification-qualite-des-Prestataires-de-Formation\n\nLes personnages et le concours sont fictifs. Les exemples de questions et méthodes proposées sont des conseils éditoriaux, pas des formulations réglementaires obligatoires. Rédaction assistée par IA. Publication autorisée par Selen Éditions le 21 novembre 2026."
       }
     ],
-    "conclusion": "Transparence éditoriale : cet article a été préparé avec l'assistance d'une intelligence artificielle et sa publication a été expressément approuvée par Selen Éditions le 21 novembre 2026."
+    "conclusion": "",
+    "humanValidated": true
   },
   {
     "slug": "musee-reglement-interieur-formateur-independant",
@@ -433,7 +441,8 @@ export const articles: Article[] = [
         "body": "Un règlement intérieur n'est pas là pour conjurer les audits en agitant un PDF devant l'écran. Il sert à donner un cadre compréhensible aux personnes formées, à anticiper les incidents et à rendre les règles accessibles.\n\nLe vendredi 13 n'a pas besoin de porter malheur à votre organisme. Votre dossier « modele_final_FINAL_ancien » s'en charge déjà très bien.\n\n**Moralité :** la conformité, ce n'est pas accumuler des documents. C'est savoir lesquels servent, à qui, quand, et pourquoi.\n\n---\n\n### Sources officielles vérifiées\n\n- **DREETS Occitanie**, « Le règlement intérieur applicable aux stagiaires », publié le **14 avril 2021**, mis à jour le **7 février 2025** : https://occitanie.dreets.gouv.fr/Le-reglement-interieur-applicable-aux-stagiaires-17893\n- **Service Public Entreprendre**, « Règlement intérieur d'une entreprise », vérifié le **28 mai 2026** : https://entreprendre.service-public.gouv.fr/vosdroits/F1905\n- **DREETS Bretagne**, « Préparer sa demande d'activité », publié le **1er février 2025**, mis à jour le **16 avril 2025** : https://bretagne.dreets.gouv.fr/Preparer-sa-demande-d-activite\n\nLes conseils pratiques sont des recommandations éditoriales et ne constituent pas de nouvelles obligations. Les scènes du musée sont fictives. Article préparé avec assistance IA, relu et autorisé à la publication par Selen Éditions le 13 novembre 2026."
       }
     ],
-    "conclusion": "Transparence éditoriale : article préparé avec assistance IA et publication approuvée par Selen Éditions le 13 novembre 2026. Les conseils pratiques ne constituent pas de nouvelles obligations."
+    "conclusion": "Les conseils pratiques ne constituent pas de nouvelles obligations.",
+    "humanValidated": true
   },
   {
     "slug": "facture-electronique-reception-test-formateur-novembre-2026",
@@ -484,7 +493,8 @@ export const articles: Article[] = [
         "body": "La bonne question n'est pas « suis-je prêt pour 2027 ? ». C'est : **« si une facture électronique arrive aujourd'hui, est-ce que je sais la recevoir, la contrôler et la retrouver ? »**\n\nSi oui, vous venez de gagner un peu de sérénité. Si non, vous avez désormais une méthode courte pour corriger le tir avant que le problème ne prenne des proportions absurdes.\n\nLa technologie est censée simplifier la vie. Il faut parfois la surveiller de près pour qu'elle se souvienne de sa mission.\n\n---\n\n### Sources officielles et dates\n\n- **Service Public Entreprendre, 2 septembre 2026**, « La facturation électronique est effective depuis le 1er septembre 2026 ! » : https://entreprendre.service-public.gouv.fr/actualites/A18953\n- **Service Public Entreprendre, fiche vérifiée le 7 août 2026**, « Tout savoir sur la facturation » : https://entreprendre.service-public.gouv.fr/vosdroits/F23208\n- **Service Public Entreprendre, 19 janvier 2026**, « Facturation électronique : la liste des plateformes agréées immatriculées » : https://entreprendre.service-public.gouv.fr/actualites/A18759\n- **DGFiP**, questionnaire officiel sur la situation de l'entreprise : https://www.impots.gouv.fr/facturation-electronique-qu-est-ce-que-ca-change-pour-moi\n- **Service Public Entreprendre**, « Comment se mettre en conformité avec l'obligation de facturation électronique ? » : https://entreprendre.service-public.gouv.fr/vosdroits/F39785\n\n*Brouillon du 10 novembre 2026, préparé avec assistance IA. Publication approuvée par Selen Éditions le 10 novembre 2026.*"
       }
     ],
-    "conclusion": "Transparence éditoriale : contenu préparé avec l'assistance d'une intelligence artificielle. Publication approuvée par Selen Éditions le 10 novembre 2026 après relecture humaine."
+    "conclusion": "",
+    "humanValidated": true
   },
   {
     "slug": "proces-planning-novembre-formateur-independant",
@@ -535,7 +545,8 @@ export const articles: Article[] = [
         "body": "Le juge range son agrafeuse.\n\n— L’accusé est-il coupable ?\n— De quoi ?\n— D’avoir cru que tout pouvait être urgent, parfait et terminé avant midi.\n\nAcquittement. Avec une recommandation ferme : quand une journée déborde, il faut d’abord revoir les priorités et les processus, pas chercher à inventer une huitième heure entre 17 h et 18 h.\n\nL’administration est censée soutenir la formation, pas devenir la formation principale de celui qui la dispense.\n\n**La morale de l’histoire :** votre planning n’a pas besoin d’un miracle. Il a besoin de dates fiables, de dossiers retrouvables et de tâches qui savent attendre leur tour.\n\n---\n\n*Gazette Selen. Chronique humoristique fictive préparée avec assistance IA, relu et autorisé à la publication par Selen Éditions le 10 novembre 2026.*\n\n### Sources officielles consultées\n\n- Légifrance, Code du travail, article L3133-1 (fêtes légales) : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033020899\n- Service Public Entreprendre, « Déclaration et dépôt du bilan pédagogique et financier (BPF) », fiche vérifiée le 21 janvier 2026 : https://entreprendre.service-public.fr/vosdroits/R53727\n- Service Public, « Jour férié pendant les congés d’un salarié », fiche vérifiée le 14 février 2024 : https://www.service-public.fr/particuliers/vosdroits/F682\n\n*Les personnages, dialogues et procédures du tribunal sont fictifs ; les conseils d’organisation sont des recommandations, non de nouvelles obligations réglementaires.*"
       }
     ],
-    "conclusion": "Transparence éditoriale : contenu préparé avec l'assistance d'une intelligence artificielle. Publication approuvée par Selen Éditions le 10 novembre 2026 après relecture humaine."
+    "conclusion": "",
+    "humanValidated": true
   },
   {
     "slug": "ai-act-transparence-contenus-ia-formateurs-2026",
@@ -629,7 +640,8 @@ export const articles: Article[] = [
         "body": "Cinq minutes pour repérer les jours fériés, les congés possibles et les contraintes des trois prochaines sessions. Cinq minutes pour identifier les effectifs, dates ou intervenants à reconfirmer. Cinq minutes pour prévoir les messages à envoyer et les documents à actualiser en cas de modification. Ce contrôle ne supprimera pas toutes les annulations, mais il peut empêcher qu'une difficulté prévisible devienne une urgence. Quinze minutes de prévention valent mieux que quatre heures à démêler des convocations contradictoires."
       }
     ],
-    "conclusion": "Le vendredi suivant, Camille a subi un report, un désistement et une nouvelle demande de changement. Mais elle a vérifié les disponibilités, obtenu des confirmations écrites et mis les documents à jour. Son téléphone sonne : « Finalement, on garde la date initiale ! » Elle ferme les yeux, puis répond : « Très bien, je vous confirme cela par écrit. » Un planning n'est pas la promesse que rien ne changera ; c'est un outil pour gérer les changements. Son ordinateur affiche alors : « Votre réunion de demain a été déplacée à hier. » Le numérique a encore une marge de progression. L'équipe Selen Éditions. Article du 3 novembre 2026. Exemples fictifs et conseils d'organisation ; les dispositions contractuelles et réglementaires applicables font foi. Transparence éditoriale : article proposé et préparé avec l'assistance d'une intelligence artificielle ; publication autorisée après validation humaine par Selen Éditions."
+    "conclusion": "Le vendredi suivant, Camille a subi un report, un désistement et une nouvelle demande de changement. Mais elle a vérifié les disponibilités, obtenu des confirmations écrites et mis les documents à jour. Son téléphone sonne : « Finalement, on garde la date initiale ! » Elle ferme les yeux, puis répond : « Très bien, je vous confirme cela par écrit. » Un planning n'est pas la promesse que rien ne changera ; c'est un outil pour gérer les changements. Son ordinateur affiche alors : « Votre réunion de demain a été déplacée à hier. » Le numérique a encore une marge de progression. L'équipe Selen Éditions. Article du 3 novembre 2026. Exemples fictifs et conseils d'organisation ; les dispositions contractuelles et réglementaires applicables font foi.",
+    "humanValidated": true
   },
   {
     "slug": "animation-formation-faire-participer-apprenants",
