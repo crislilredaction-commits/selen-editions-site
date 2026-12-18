@@ -43,20 +43,40 @@ test("Existing confirmed validations become discreet metadata, not article concl
     ["cadeaux-impossibles-formateur-independant", "cloture-annuelle-organisme-formation-2026"].includes(article.slug));
   assert.equal(december.length, 2);
   for (const article of december) {
-    assert.equal(article.humanValidated, true);
+    assert.match(article.editorialNote, /assistance IA ; validation humaine le (?:16|18) décembre 2026/u);
     assert.doesNotMatch(article.introduction, /^\*?Par Plum/iu);
     assert.doesNotMatch(article.conclusion, /validée par Lil|Transparence éditoriale/iu);
     assert.equal(article.conclusion, "");
     assert.match(render(article.introduction), /<\/p><p/u);
   }
-  assert.ok(articles.some((article) => !article.humanValidated && article.conclusion));
-  assert.ok(articles.some((article) => article.humanValidated && article.conclusion.includes("Les conseils pratiques")));
+  assert.ok(articles.some((article) => !article.editorialNote && article.conclusion));
+  assert.ok(articles.some((article) => article.editorialNote && article.conclusion.includes("Les conseils pratiques")));
+  const publicCopy = articles.flatMap(({ title, introduction, sections, conclusion, editorialNote }) =>
+    [title, introduction, ...sections.flatMap((section) => [section.title, section.body]), conclusion, editorialNote]);
+  assert.doesNotMatch(publicCopy.join(" "), /\bPlum['’‘]|validée par Lil/iu);
+  assert.equal(articles.filter((article) => article.editorialNote).length, 11);
   const template = readFileSync(new URL("../app/articles/ArticlePage.tsx", import.meta.url), "utf8");
-  assert.match(template, /article\.humanValidated\s*\?\s*\(\s*<footer className="[^"]*text-xs[^"]*">\s*Validation humaine/u);
+  assert.match(template, /article\.editorialNote\s*\?\s*\(\s*<footer className="[^"]*text-xs[^"]*">\s*\{article\.editorialNote\}/u);
 });
 
 test("The shared site footer links to the requested Facebook page", () => {
   const footer = readFileSync(new URL("../components/Footer.tsx", import.meta.url), "utf8");
   assert.match(footer, /href="https:\/\/www\.facebook\.com\/profile\.php\?id=61597753920165"/u);
   assert.match(footer, /Selen Éditions sur Facebook/u);
+});
+
+test("The Christmas catalogue shows its table and quote as editorial blocks", () => {
+  const article = articles.find(({ slug }) => slug === "cadeaux-impossibles-formateur-independant");
+  const results = article.sections.map(({ body }) => render(body)).join("");
+  assert.match(results, /<table[^>]*table-fixed[^>]*>/u);
+  assert.match(results, /<th[^>]*scope="col"[^>]*>Niveau<\/th>/u);
+  assert.match(results, /<td[^>]*>Indispensable<\/td>/u);
+  assert.match(results, /<blockquote[^>]*><p[^>]*>Cette adaptation/u);
+  assert.doesNotMatch(results, /\|---\|---\||&gt; Cette adaptation/u);
+});
+
+test("Wide tables get a keyboard-accessible scrolling region without widening the article", () => {
+  const html = render("Avant\n| A | B | C |\n| --- | :---: | --- |\n| un | deux | trois |\nAprès");
+  assert.match(html, /Avant<\/p><div role="region"[^>]*tabindex="0"[^>]*overflow-x-auto/u);
+  assert.match(html, /<\/table><\/div><p[^>]*>Après<\/p>/u);
 });

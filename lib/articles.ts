@@ -23,7 +23,7 @@ export type Article = {
   introduction: string;
   sections: ArticleSection[];
   conclusion: string;
-  humanValidated?: boolean;
+  editorialNote?: string;
 };
 
 // TODO futur : remplacer cette source statique par les articles publiés depuis Selen Studio.
@@ -42,7 +42,7 @@ export const articles: Article[] = [
     "coverAlt": "Plume de la Gazette Selen sur parchemin",
     "featured": true,
     "readingTime": "7 min",
-    "introduction": "Les vacances scolaires de fin d'année commencent ce samedi 19 décembre en métropole, avec une reprise le 4 janvier 2027. Les formateurs indépendants, eux, entretiennent parfois une relation beaucoup plus abstraite avec la notion de vacances.\n\nCette année, la Gazette Selen a donc décidé de publier son propre catalogue de cadeaux.\n\nPas de chaussettes, de bougies parfumées ou de coffrets de chocolats. Nous avons imaginé les inventions dont rêvent secrètement les professionnels de la formation.\n\nMalheureusement, elles n'existent pas encore. Mais Plum' vous propose quelques solutions de remplacement, disponibles immédiatement et sans piles.",
+    "introduction": "Les vacances scolaires de fin d'année commencent ce samedi 19 décembre en métropole, avec une reprise le 4 janvier 2027. Les formateurs indépendants, eux, entretiennent parfois une relation beaucoup plus abstraite avec la notion de vacances.\n\nCette année, la Gazette Selen a donc décidé de publier son propre catalogue de cadeaux.\n\nPas de chaussettes, de bougies parfumées ou de coffrets de chocolats. Nous avons imaginé les inventions dont rêvent secrètement les professionnels de la formation.\n\nMalheureusement, elles n'existent pas encore. Mais nous vous proposons quelques solutions de remplacement, disponibles immédiatement et sans piles.",
     "sections": [
       {
         "title": "1. Le traducteur universel de demandes clients",
@@ -66,18 +66,18 @@ export const articles: Article[] = [
       },
       {
         "title": "6. Le calculateur de rentabilité qui ose vous regarder dans les yeux",
-        "body": "Prix imaginaire : 24,90 € · Mouchoirs non fournis.\n\nVous facturez 500 € votre journée de formation.\n\nVous êtes satisfait.\n\nPuis l'appareil additionne les heures de préparation, de déplacement, d'administration et de suivi.\n\nSoudain, votre journée de formation ressemble davantage à un week-end de bénévolat organisé par votre propre entreprise.\n\n**En attendant son invention :** calculez votre chiffre d'affaires horaire réel avant de fixer vos tarifs.\n\nPrenons un exemple fictif.\n\nLe calculateur de Plum' — exemple à reproduire avec vos propres chiffres.\n\nMontant facturé (hors TVA) : 500 €.\n\n- Animation de la formation : 7 h\n- Préparation pédagogique : 4 h\n- Déplacements : 2 h\n- Gestion administrative : 2 h\n- Suivi après formation : 1 h\n- Temps total consacré : 16 h\n- Frais directs de la prestation : 50 €\n\nChiffre d'affaires horaire : 500 ÷ 16 = 31,25 €/h.\nMontant horaire après frais directs : (500 − 50) ÷ 16 ≈ 28,13 €/h.\n\nRemplacez les valeurs par les vôtres. Il reste à déduire les cotisations sociales, la fiscalité et les autres charges générales : ce montant ne constitue pas un revenu net.\n\nAvec les valeurs de départ, votre prestation de 500 € mobilise seize heures de travail. Après 50 € de frais directs, elle représente environ 28,13 € par heure, avant les autres charges.\n\nVoilà pourquoi il est important de ne pas construire ses tarifs uniquement à partir du temps passé devant les apprenants."
+        "body": "Prix imaginaire : 24,90 € · Mouchoirs non fournis.\n\nVous facturez 500 € votre journée de formation.\n\nVous êtes satisfait.\n\nPuis l'appareil additionne les heures de préparation, de déplacement, d'administration et de suivi.\n\nSoudain, votre journée de formation ressemble davantage à un week-end de bénévolat organisé par votre propre entreprise.\n\n**En attendant son invention :** calculez votre chiffre d'affaires horaire réel avant de fixer vos tarifs.\n\nPrenons un exemple fictif.\n\nLe calculateur de rentabilité — exemple à reproduire avec vos propres chiffres.\n\nMontant facturé (hors TVA) : 500 €.\n\n- Animation de la formation : 7 h\n- Préparation pédagogique : 4 h\n- Déplacements : 2 h\n- Gestion administrative : 2 h\n- Suivi après formation : 1 h\n- Temps total consacré : 16 h\n- Frais directs de la prestation : 50 €\n\nChiffre d'affaires horaire : 500 ÷ 16 = 31,25 €/h.\nMontant horaire après frais directs : (500 − 50) ÷ 16 ≈ 28,13 €/h.\n\nRemplacez les valeurs par les vôtres. Il reste à déduire les cotisations sociales, la fiscalité et les autres charges générales : ce montant ne constitue pas un revenu net.\n\nAvec les valeurs de départ, votre prestation de 500 € mobilise seize heures de travail. Après 50 € de frais directs, elle représente environ 28,13 € par heure, avant les autres charges.\n\nVoilà pourquoi il est important de ne pas construire ses tarifs uniquement à partir du temps passé devant les apprenants."
       },
       {
         "title": "7. Le bouton OFF du formateur indépendant",
         "body": "Prix imaginaire : gratuit · Curieusement, le produit le moins utilisé du catalogue.\n\nCe bouton permettrait de fermer son ordinateur sans penser aux courriels, aux prochaines sessions, aux factures ou à cette idée de formation géniale apparue à deux heures du matin.\n\n**En attendant son invention :** définissez une véritable période d'indisponibilité lorsque votre activité le permet. Informez vos interlocuteurs, précisez votre date de retour et organisez le traitement des éventuelles urgences.\n\nEt lorsque vous avez terminé votre journée, autorisez-vous à ne plus être formateur, entrepreneur, commercial, comptable et technicien informatique pendant quelques heures.\n\nVous avez aussi le droit d'être simplement une personne."
       },
       {
-        "title": "Le bon de commande de Plum'",
+        "title": "Le bon de commande",
         "body": "Les cadeaux que je m'offre pour 2027\n\nChoisissez les changements que vous souhaitez mettre en place.\n\n☐ Mieux cadrer les demandes de mes clients\n☐ Vérifier régulièrement la compréhension des apprenants\n☐ Alléger mes déroulés pédagogiques\n☐ Automatiser une tâche répétitive\n☐ Mieux encadrer les demandes supplémentaires\n☐ Recalculer mes tarifs\n☐ Préserver mon temps personnel\n\nNe cherchez pas à tout transformer dès le mois de janvier. Choisissez une ou deux priorités et commencez par celles qui auront le plus d'effet sur votre quotidien."
       },
       {
-        "title": "Le mot de Plum'",
+        "title": "Le mot de la fin",
         "body": "Le meilleur cadeau que vous puissiez offrir à votre organisme de formation n'est pas nécessairement un nouvel outil, un abonnement supplémentaire ou un classeur flambant neuf.\n\nC'est peut-être une organisation qui vous permet enfin de consacrer davantage de temps à ce que vous aimez : transmettre.\n\nEt si quelqu'un commercialise un jour le clone administratif de poche, prévenez-nous. Chez Selen, nous aimerions beaucoup examiner son CV."
       },
       {
@@ -86,7 +86,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA ; validation humaine le 18 décembre 2026."
   },
   {
     "slug": "cloture-annuelle-organisme-formation-2026",
@@ -110,7 +110,7 @@ export const articles: Article[] = [
       },
       {
         "title": "3. Faites la paix avec le RGPD",
-        "body": "Deux catégories de formateurs existent : ceux qui suppriment tout par peur du RGPD et ceux qui conservent absolument tout par peur de Qualiopi.\n\nAucune de ces stratégies n'est satisfaisante.\n\nLe RGPD impose de limiter la conservation des données personnelles à ce qui est nécessaire. Certaines obligations légales ou nécessités administratives peuvent néanmoins justifier leur conservation ultérieure dans des conditions adaptées.\n\nLa CNIL distingue notamment l'utilisation courante et l'archivage intermédiaire, dont l'accès doit être limité aux personnes habilitées.\n\nAvant de supprimer un document, vérifiez donc sa finalité, les obligations applicables et les éventuelles exigences contractuelles.\n\n**L'astuce de Plum' :** créez un tableau de conservation documentaire plutôt que d'inventer une durée universelle pour tous vos fichiers.\n\n| Document | Durée applicable | Justification |\n|---|---|---|\n| Facture | 10 ans | Obligation comptable |\n| Feuille d'émargement | À déterminer | Obligations et financement applicables |\n| Candidature abandonnée | À déterminer | Finalité et nécessité de conservation |\n| Copie de travail inutile | À vérifier | Absence éventuelle de nécessité |\n\nAjoutez une date de réexamen pour chaque catégorie.\n\nLes durées non renseignées doivent être déterminées selon votre situation. Ce tableau est un modèle de travail, pas un référentiel réglementaire exhaustif."
+        "body": "Deux catégories de formateurs existent : ceux qui suppriment tout par peur du RGPD et ceux qui conservent absolument tout par peur de Qualiopi.\n\nAucune de ces stratégies n'est satisfaisante.\n\nLe RGPD impose de limiter la conservation des données personnelles à ce qui est nécessaire. Certaines obligations légales ou nécessités administratives peuvent néanmoins justifier leur conservation ultérieure dans des conditions adaptées.\n\nLa CNIL distingue notamment l'utilisation courante et l'archivage intermédiaire, dont l'accès doit être limité aux personnes habilitées.\n\nAvant de supprimer un document, vérifiez donc sa finalité, les obligations applicables et les éventuelles exigences contractuelles.\n\n**L'astuce :** créez un tableau de conservation documentaire plutôt que d'inventer une durée universelle pour tous vos fichiers.\n\n| Document | Durée applicable | Justification |\n|---|---|---|\n| Facture | 10 ans | Obligation comptable |\n| Feuille d'émargement | À déterminer | Obligations et financement applicables |\n| Candidature abandonnée | À déterminer | Finalité et nécessité de conservation |\n| Copie de travail inutile | À vérifier | Absence éventuelle de nécessité |\n\nAjoutez une date de réexamen pour chaque catégorie.\n\nLes durées non renseignées doivent être déterminées selon votre situation. Ce tableau est un modèle de travail, pas un référentiel réglementaire exhaustif."
       },
       {
         "title": "4. Retrouvez les clés de votre organisme",
@@ -126,10 +126,10 @@ export const articles: Article[] = [
       },
       {
         "title": "7. Le défi Selen : 45 minutes pour reprendre le contrôle",
-        "body": "Prenez votre café, fermez les réseaux sociaux et lancez votre chronomètre.\n\n### Mon grand rangement de décembre\n\n- ☐ **10 minutes :** identifier les dossiers de formation incomplets.\n- ☐ **10 minutes :** récupérer les documents importants égarés dans les courriels.\n- ☐ **5 minutes :** vérifier les accès et les liens de partage.\n- ☐ **10 minutes :** identifier trois pistes d'amélioration pour 2027.\n- ☐ **10 minutes :** préparer les documents nécessaires à la première session de janvier.\n\n### Votre score\n\n**0 à 1 case cochée :** votre organisme est officiellement un site de fouilles archéologiques. Courage.\n\n**2 à 3 cases cochées :** les premières civilisations administratives commencent à retrouver un semblant d'organisation.\n\n**4 cases cochées :** vous êtes à deux doigts de partir en vacances sans penser à vos dossiers.\n\n**5 cases cochées :** Plum' vous décerne le diplôme totalement officieux de grand maître du rangement administratif.\n\nCe défi constitue un premier diagnostic, pas un audit complet. Les dossiers complexes et les vérifications réglementaires nécessiteront parfois davantage de temps."
+        "body": "Prenez votre café, fermez les réseaux sociaux et lancez votre chronomètre.\n\n### Mon grand rangement de décembre\n\n- ☐ **10 minutes :** identifier les dossiers de formation incomplets.\n- ☐ **10 minutes :** récupérer les documents importants égarés dans les courriels.\n- ☐ **5 minutes :** vérifier les accès et les liens de partage.\n- ☐ **10 minutes :** identifier trois pistes d'amélioration pour 2027.\n- ☐ **10 minutes :** préparer les documents nécessaires à la première session de janvier.\n\n### Votre score\n\n**0 à 1 case cochée :** votre organisme est officiellement un site de fouilles archéologiques. Courage.\n\n**2 à 3 cases cochées :** les premières civilisations administratives commencent à retrouver un semblant d'organisation.\n\n**4 cases cochées :** vous êtes à deux doigts de partir en vacances sans penser à vos dossiers.\n\n**5 cases cochées :** nous vous décernons le diplôme totalement officieux de grand maître du rangement administratif.\n\nCe défi constitue un premier diagnostic, pas un audit complet. Les dossiers complexes et les vérifications réglementaires nécessiteront parfois davantage de temps."
       },
       {
-        "title": "Le mot de Plum'",
+        "title": "Le mot de la fin",
         "body": "Un organisme de formation bien organisé n'est pas celui qui possède le plus de documents. C'est celui qui sait pourquoi il les conserve, où les retrouver et comment les utiliser.\n\nAlors, avant de prendre vos congés de fin d'année, offrez-vous un peu de tranquillité administrative.\n\nEt laissez enfin partir ce fichier « FINAL_V8 », après avoir vérifié qu'il ne contient rien d'indispensable, évidemment."
       },
       {
@@ -138,7 +138,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA ; validation humaine le 16 décembre 2026."
   },
   {
     "slug": "consignes-pedagogiques-accessibles-formateurs",
@@ -154,7 +154,7 @@ export const articles: Article[] = [
     "sections": [
       {
         "title": "1. Enterrez les consignes à rallonge",
-        "body": "« Après avoir pris connaissance des différents éléments précédemment abordés, vous procéderez à une analyse permettant de mettre en évidence les principaux axes d'amélioration. »\n\nQuelqu'un a visiblement kidnappé le verbe d'action.\n\nEssayez plutôt :\n\n- Lisez le document.\n- Identifiez trois problèmes.\n- Proposez une solution pour chacun.\n\nLa difficulté doit résider dans l'exercice, pas dans le déchiffrage de sa consigne.\n\n**L'astuce de Plum' :** commencez chaque étape par un verbe d'action et séparez les tâches successives."
+        "body": "« Après avoir pris connaissance des différents éléments précédemment abordés, vous procéderez à une analyse permettant de mettre en évidence les principaux axes d'amélioration. »\n\nQuelqu'un a visiblement kidnappé le verbe d'action.\n\nEssayez plutôt :\n\n- Lisez le document.\n- Identifiez trois problèmes.\n- Proposez une solution pour chacun.\n\nLa difficulté doit résider dans l'exercice, pas dans le déchiffrage de sa consigne.\n\n**L'astuce :** commencez chaque étape par un verbe d'action et séparez les tâches successives."
       },
       {
         "title": "2. Donnez une destination, pas seulement un itinéraire",
@@ -190,7 +190,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA et publication validée par Selen Éditions le 3 décembre 2026."
   },
   {
     "slug": "escape-game-objectifs-pedagogiques-evaluation",
@@ -238,7 +238,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Selen Éditions le 27 novembre 2026."
   },
   {
     "slug": "black-friday-budget-outils-formateur-independant",
@@ -282,7 +282,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Selen Éditions le 24 novembre 2026."
   },
   {
     "slug": "formation-accessible-test-parcours-apprenant-30-minutes",
@@ -334,7 +334,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : contenu préparé avec assistance IA et publication expressément approuvée par Selen Éditions le 21 novembre 2026."
   },
   {
     "slug": "questionnaire-satisfaction-formation-telecrochet-questions",
@@ -390,7 +390,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : cet article a été préparé avec l'assistance d'une intelligence artificielle et sa publication a été expressément approuvée par Selen Éditions le 21 novembre 2026."
   },
   {
     "slug": "musee-reglement-interieur-formateur-independant",
@@ -442,7 +442,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "Les conseils pratiques ne constituent pas de nouvelles obligations.",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA et publication approuvée par Selen Éditions le 13 novembre 2026."
   },
   {
     "slug": "facture-electronique-reception-test-formateur-novembre-2026",
@@ -494,7 +494,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : contenu préparé avec l'assistance d'une intelligence artificielle. Publication approuvée par Selen Éditions le 10 novembre 2026 après relecture humaine."
   },
   {
     "slug": "proces-planning-novembre-formateur-independant",
@@ -546,7 +546,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : contenu préparé avec l'assistance d'une intelligence artificielle. Publication approuvée par Selen Éditions le 10 novembre 2026 après relecture humaine."
   },
   {
     "slug": "ai-act-transparence-contenus-ia-formateurs-2026",
@@ -641,7 +641,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "Le vendredi suivant, Camille a subi un report, un désistement et une nouvelle demande de changement. Mais elle a vérifié les disponibilités, obtenu des confirmations écrites et mis les documents à jour. Son téléphone sonne : « Finalement, on garde la date initiale ! » Elle ferme les yeux, puis répond : « Très bien, je vous confirme cela par écrit. » Un planning n'est pas la promesse que rien ne changera ; c'est un outil pour gérer les changements. Son ordinateur affiche alors : « Votre réunion de demain a été déplacée à hier. » Le numérique a encore une marge de progression. L'équipe Selen Éditions. Article du 3 novembre 2026. Exemples fictifs et conseils d'organisation ; les dispositions contractuelles et réglementaires applicables font foi.",
-    "humanValidated": true
+    "editorialNote": "Transparence éditoriale : article proposé et préparé avec l'assistance d'une intelligence artificielle ; publication autorisée après validation humaine par Selen Éditions."
   },
   {
     "slug": "animation-formation-faire-participer-apprenants",

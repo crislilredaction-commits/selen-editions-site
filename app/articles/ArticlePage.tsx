@@ -48,6 +48,7 @@ export default function ArticlePage({ article }: ArticlePageProps) {
             {article.title}
           </h1>
 
+          <GazetteProse text={article.introduction} className="mx-auto mt-6 max-w-3xl text-left text-base leading-7 text-[#5a4031] sm:text-lg" />
         </div>
       </section>
 
@@ -73,8 +74,6 @@ export default function ArticlePage({ article }: ArticlePageProps) {
               </span>
             </div>
 
-          <GazetteProse text={article.introduction} className="mb-9 border-b border-[#b28a62]/30 pb-8 text-base leading-7 text-[#5a4031] sm:text-lg" />
-
           <div className="space-y-8">
             {article.sections.map(({ title, body }) => (
               <section
@@ -98,9 +97,9 @@ export default function ArticlePage({ article }: ArticlePageProps) {
             </div>
           </div>
         </div>
-        {article.humanValidated ? (
+        {article.editorialNote ? (
           <footer className="mt-4 px-1 text-xs leading-5 text-[#6b513d]">
-            Validation humaine
+            {article.editorialNote}
           </footer>
         ) : null}
       </article>
