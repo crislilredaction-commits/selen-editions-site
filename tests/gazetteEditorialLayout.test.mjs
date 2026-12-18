@@ -43,16 +43,20 @@ test("Existing confirmed validations become discreet metadata, not article concl
     ["cadeaux-impossibles-formateur-independant", "cloture-annuelle-organisme-formation-2026"].includes(article.slug));
   assert.equal(december.length, 2);
   for (const article of december) {
-    assert.equal(article.humanValidated, true);
+    assert.match(article.editorialNote, /assistance IA ; validation humaine le (?:16|18) décembre 2026/u);
     assert.doesNotMatch(article.introduction, /^\*?Par Plum/iu);
     assert.doesNotMatch(article.conclusion, /validée par Lil|Transparence éditoriale/iu);
     assert.equal(article.conclusion, "");
     assert.match(render(article.introduction), /<\/p><p/u);
   }
-  assert.ok(articles.some((article) => !article.humanValidated && article.conclusion));
-  assert.ok(articles.some((article) => article.humanValidated && article.conclusion.includes("Les conseils pratiques")));
+  assert.ok(articles.some((article) => !article.editorialNote && article.conclusion));
+  assert.ok(articles.some((article) => article.editorialNote && article.conclusion.includes("Les conseils pratiques")));
+  const publicCopy = articles.flatMap(({ title, introduction, sections, conclusion, editorialNote }) =>
+    [title, introduction, ...sections.flatMap((section) => [section.title, section.body]), conclusion, editorialNote]);
+  assert.doesNotMatch(publicCopy.join(" "), /\bPlum['’‘]|validée par Lil/iu);
+  assert.equal(articles.filter((article) => article.editorialNote).length, 11);
   const template = readFileSync(new URL("../app/articles/ArticlePage.tsx", import.meta.url), "utf8");
-  assert.match(template, /article\.humanValidated\s*\?\s*\(\s*<footer className="[^"]*text-xs[^"]*">\s*Validation humaine/u);
+  assert.match(template, /article\.editorialNote\s*\?\s*\(\s*<footer className="[^"]*text-xs[^"]*">\s*\{article\.editorialNote\}/u);
 });
 
 test("The shared site footer links to the requested Facebook page", () => {
