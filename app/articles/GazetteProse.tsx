@@ -43,7 +43,7 @@ export default function GazetteProse({ text, className }: { text: string; classN
       ));
       blocks.push(kind === "ol"
         ? <ol key={key} className="list-decimal space-y-1 pl-6" start={Number.parseInt(group[0], 10)}>{items}</ol>
-        : <ul key={key} className="list-disc space-y-1 pl-6">{items}</ul>);
+        : <ul key={key} className={group.every((line) => line.startsWith("☐")) ? "list-none space-y-1 pl-1" : "list-disc space-y-1 pl-6"}>{items}</ul>);
     } else {
       blocks.push(<p key={key} className="whitespace-pre-line">{inline(group.join("\n"))}</p>);
     }
