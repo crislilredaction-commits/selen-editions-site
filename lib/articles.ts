@@ -32,6 +32,61 @@ export type Article = {
 // date de publication, mise à la une.
 export const articles: Article[] = [
   {
+    "slug": "cadeaux-impossibles-formateur-independant",
+    "title": "Le grand catalogue des cadeaux impossibles du formateur indépendant",
+    "category": "Gestion quotidienne",
+    "excerpt": "Découvrez sept inventions imaginaires et sept véritables astuces pour simplifier votre quotidien de formateur indépendant en 2027.",
+    "publishedAt": "2026-12-18",
+    "coverImage": "/plum.png",
+    "coverAlt": "Plume de la Gazette Selen sur parchemin",
+    "featured": true,
+    "readingTime": "7 min",
+    "introduction": "*Par Plum', pour la Gazette Selen.*\n\nLes vacances scolaires de fin d'année commencent ce samedi 19 décembre en métropole, avec une reprise le 4 janvier 2027. Les formateurs indépendants, eux, entretiennent parfois une relation beaucoup plus abstraite avec la notion de vacances.\n\nCette année, la Gazette Selen a donc décidé de publier son propre catalogue de cadeaux.\n\nPas de chaussettes, de bougies parfumées ou de coffrets de chocolats. Nous avons imaginé les inventions dont rêvent secrètement les professionnels de la formation.\n\nMalheureusement, elles n'existent pas encore. Mais Plum' vous propose quelques solutions de remplacement, disponibles immédiatement et sans piles.",
+    "sections": [
+      {
+        "title": "1. Le traducteur universel de demandes clients",
+        "body": "Prix imaginaire : 49,90 € · Livré avec trois dictionnaires et une réserve de patience.\n\nVotre client vous demande une formation « dynamique, complète, personnalisée, innovante, accessible à tous et pas trop chère ».\n\nLe traducteur analyse la demande et affiche :\n\n« Nous ne savons pas exactement ce que nous voulons, mais nous aimerions que vous le deviniez. »\n\n**En attendant son invention :** posez systématiquement quatre questions avant de construire votre proposition.\n\n- Quelle difficulté rencontrez-vous actuellement ?\n- Que devront savoir faire les participants après la formation ?\n- Dans quelles conditions devront-ils appliquer ces compétences ?\n- Comment pourrons-nous constater une amélioration ?\n\nVous éviterez ainsi de concevoir une formation de trois jours pour résoudre un problème qui nécessitait peut-être deux heures d'accompagnement."
+      },
+      {
+        "title": "2. Le détecteur de regards perdus",
+        "body": "Prix imaginaire : 79,90 € · Fonctionne même lorsque les participants hochent la tête avec conviction.\n\nCet appareil révolutionnaire détecte les apprenants qui n'ont absolument rien compris mais qui préfèrent mourir intérieurement plutôt que de poser une question.\n\nIl distingue notamment trois signaux :\n\n« Je suis perdu. »\n\n« J'ai décroché il y a vingt minutes. »\n\n« Je réfléchis à ce que je vais manger ce soir. »\n\n**En attendant son invention :** distribuez trois cartes à chaque participant, avec des mots ou des symboles facilement reconnaissables.\n\n- Je peux pratiquer\n- J'ai une question\n- J'ai besoin de revoir\n\nProposez régulièrement aux apprenants de signaler leur situation, sans les obliger à s'expliquer devant tout le groupe. Vous pouvez aussi utiliser un sondage anonyme.\n\nComplétez ce retour par un exercice court : se sentir capable et être capable ne sont pas exactement la même chose."
+      },
+      {
+        "title": "3. La télécommande à remonter le temps pédagogique",
+        "body": "Prix imaginaire : 129,90 € · Bouton spécial « Pourquoi ai-je prévu autant de diapositives ? ».\n\nIl est 16 h 45. Votre formation se termine dans quinze minutes.\n\nVous êtes à la diapositive 47 sur 112.\n\nVotre regard croise celui des apprenants. Tout le monde comprend que quelque chose s'est mal passé.\n\n**En attendant son invention :** découpez votre déroulé pédagogique en trois niveaux.\n\n| Niveau | Contenu |\n|---|---|\n| Indispensable | Ce qui permet d'atteindre les objectifs annoncés |\n| Complémentaire | Ce qui enrichit la compréhension |\n| Bonus | Ce qui peut être proposé en ressource supplémentaire |\n\nSi vous prenez du retard, ajustez les contenus complémentaires avant de sacrifier les exercices essentiels ou les évaluations.\n\nEt surtout, prévoyez une marge dans votre déroulé. Les êtres humains ont cette fâcheuse tendance à poser des questions, ce qui est généralement le principe même d'une formation."
+      },
+      {
+        "title": "4. Le clone administratif de poche",
+        "body": "Prix imaginaire : 299,90 € · Ne réclame ni café ni congés.\n\nLe clone répond aux courriels, prépare les conventions, vérifie les inscriptions, relance les participants et retrouve les documents que vous étiez absolument certain d'avoir enregistrés.\n\nUne version premium serait même capable de comprendre pourquoi votre imprimante refuse de fonctionner uniquement lorsque vous êtes pressé.\n\n**En attendant son invention :** identifiez une tâche répétitive que vous effectuez au moins cinq fois par mois.\n\nDécomposez-la en trois parties : ce qui peut être standardisé, ce qui peut être automatisé et ce qui nécessite votre jugement.\n\nPar exemple, pour une convocation :\n\n- Le modèle du courriel peut être standardisé.\n- Les informations de session peuvent être insérées automatiquement.\n- Les besoins particuliers et les exceptions nécessitent une vérification adaptée.\n\nL'automatisation doit vous faire gagner du temps, pas industrialiser vos erreurs."
+      },
+      {
+        "title": "5. Le bouclier anti-« petite modification rapide »",
+        "body": "Prix imaginaire : 39,90 € · Résiste aux demandes envoyées le vendredi à 18 h 57.\n\n« Finalement, est-ce qu'on pourrait ajouter un module ? »\n\n« Et personnaliser tous les supports ? »\n\n« Et prévoir un accompagnement individuel après la formation ? »\n\nLa petite modification rapide vient officiellement de se transformer en deuxième prestation.\n\n**En attendant son invention :** définissez précisément le périmètre de votre proposition commerciale, puis préparez une réponse professionnelle pour les demandes supplémentaires.\n\n> Cette adaptation est tout à fait envisageable. Elle dépasse cependant le périmètre initialement prévu. Je vous propose de vous transmettre une estimation complémentaire afin que nous puissions la valider ensemble.\n\nVous n'êtes pas obligé de refuser une demande pour protéger votre activité. Vous pouvez simplement la chiffrer."
+      },
+      {
+        "title": "6. Le calculateur de rentabilité qui ose vous regarder dans les yeux",
+        "body": "Prix imaginaire : 24,90 € · Mouchoirs non fournis.\n\nVous facturez 500 € votre journée de formation.\n\nVous êtes satisfait.\n\nPuis l'appareil additionne les heures de préparation, de déplacement, d'administration et de suivi.\n\nSoudain, votre journée de formation ressemble davantage à un week-end de bénévolat organisé par votre propre entreprise.\n\n**En attendant son invention :** calculez votre chiffre d'affaires horaire réel avant de fixer vos tarifs.\n\nPrenons un exemple fictif.\n\nLe calculateur de Plum' — exemple à reproduire avec vos propres chiffres.\n\nMontant facturé (hors TVA) : 500 €.\n\n- Animation de la formation : 7 h\n- Préparation pédagogique : 4 h\n- Déplacements : 2 h\n- Gestion administrative : 2 h\n- Suivi après formation : 1 h\n- Temps total consacré : 16 h\n- Frais directs de la prestation : 50 €\n\nChiffre d'affaires horaire : 500 ÷ 16 = 31,25 €/h.\nMontant horaire après frais directs : (500 − 50) ÷ 16 ≈ 28,13 €/h.\n\nRemplacez les valeurs par les vôtres. Il reste à déduire les cotisations sociales, la fiscalité et les autres charges générales : ce montant ne constitue pas un revenu net.\n\nAvec les valeurs de départ, votre prestation de 500 € mobilise seize heures de travail. Après 50 € de frais directs, elle représente environ 28,13 € par heure, avant les autres charges.\n\nVoilà pourquoi il est important de ne pas construire ses tarifs uniquement à partir du temps passé devant les apprenants."
+      },
+      {
+        "title": "7. Le bouton OFF du formateur indépendant",
+        "body": "Prix imaginaire : gratuit · Curieusement, le produit le moins utilisé du catalogue.\n\nCe bouton permettrait de fermer son ordinateur sans penser aux courriels, aux prochaines sessions, aux factures ou à cette idée de formation géniale apparue à deux heures du matin.\n\n**En attendant son invention :** définissez une véritable période d'indisponibilité lorsque votre activité le permet. Informez vos interlocuteurs, précisez votre date de retour et organisez le traitement des éventuelles urgences.\n\nEt lorsque vous avez terminé votre journée, autorisez-vous à ne plus être formateur, entrepreneur, commercial, comptable et technicien informatique pendant quelques heures.\n\nVous avez aussi le droit d'être simplement une personne."
+      },
+      {
+        "title": "Le bon de commande de Plum'",
+        "body": "Les cadeaux que je m'offre pour 2027\n\nChoisissez les changements que vous souhaitez mettre en place.\n\n☐ Mieux cadrer les demandes de mes clients\n☐ Vérifier régulièrement la compréhension des apprenants\n☐ Alléger mes déroulés pédagogiques\n☐ Automatiser une tâche répétitive\n☐ Mieux encadrer les demandes supplémentaires\n☐ Recalculer mes tarifs\n☐ Préserver mon temps personnel\n\nNe cherchez pas à tout transformer dès le mois de janvier. Choisissez une ou deux priorités et commencez par celles qui auront le plus d'effet sur votre quotidien."
+      },
+      {
+        "title": "Le mot de Plum'",
+        "body": "Le meilleur cadeau que vous puissiez offrir à votre organisme de formation n'est pas nécessairement un nouvel outil, un abonnement supplémentaire ou un classeur flambant neuf.\n\nC'est peut-être une organisation qui vous permet enfin de consacrer davantage de temps à ce que vous aimez : transmettre.\n\nEt si quelqu'un commercialise un jour le clone administratif de poche, prévenez-nous. Chez Selen, nous aimerions beaucoup examiner son CV."
+      },
+      {
+        "title": "Source officielle",
+        "body": "Ministère de l’Éducation nationale, calendrier scolaire 2026-2027, consulté le 18 décembre 2026 : https://www.education.gouv.fr/calendrier-scolaire-toutes-les-dates-des-cours-et-des-vacances-100148?annee=58&zone=0"
+      }
+    ],
+    "conclusion": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Lil le 18 décembre 2026."
+  },
+  {
     "slug": "cloture-annuelle-organisme-formation-2026",
     "title": "Grand ménage de décembre : votre organisme de formation est-il devenu un musée du PDF ?",
     "category": "Gestion quotidienne",
