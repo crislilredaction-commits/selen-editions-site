@@ -1,3 +1,4 @@
+import { resolveDailyResourceRelease } from "@/lib/server/dailyResourceRelease";
 import { NextResponse } from "next/server";
 import { dailyPedagogicalLink } from "@/lib/dailyPedagogicalResource";
 import { recordDailyTrainerPersonalSignature } from "@/lib/server/dailyTrainerPersonalSignature";
@@ -85,9 +86,10 @@ export async function POST(request: Request) {
   }, { status: 400 });
   if (kind === "external_evaluation" && !UUID_PATTERN.test(requestId)) return NextResponse.json({ error: "Identifiant de tentative invalide." }, { status: 400 });
 
-  const availableFromRaw = text(formData.get("available_from"));
-  const availableFrom = availableFromRaw ? new Date(availableFromRaw) : null;
-  if (kind === "resource" && availableFrom && Number.isNaN(availableFrom.getTime())) return NextResponse.json({ error: "Date de mise à disposition invalide." }, { status: 400 });
+  const release = kind === "resource"
+    ? resolveDailyResourceRelease(text(formData.get("release_mode")), text(formData.get("available_from")), session)
+    : null;
+  if (release && !release.ok) return NextResponse.json({ error: release.error }, { status: 400 });
 
   let enrolment: { id: string; learner_id: string; status: string } | null = null;
   if (enrolmentId) {
@@ -170,7 +172,7 @@ export async function POST(request: Request) {
   const { error: uploadError } = await context.admin.storage.from("documents").upload(storagePath, bytes, { contentType: file.type, upsert: false });
   if (uploadError) return NextResponse.json({ error: uploadError.message }, { status: 500 });
 
-  const metadata = { ...resourceContent, source: "trainer_workspace", trainer_profile_id: context.trainerId, trainer_name: context.trainerName, available_from: kind === "resource" ? (availableFrom?.toISOString() ?? new Date().toISOString()) : null, slot_id: slotId, slot, comment: note || null, score_20: score, acquisition_level: acquisitionLevel };
+  const metadata = { ...resourceContent, source: "trainer_workspace", trainer_profile_id: context.trainerId, trainer_name: context.trainerName, available_from: release?.availableFrom ?? null, slot_id: slotId, slot, comment: note || null, score_20: score, acquisition_level: acquisitionLevel };
   const now = new Date().toISOString();
   let document: { id: string } | null = null;
   let documentError: { message: string } | null = null;
