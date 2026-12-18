@@ -60,3 +60,19 @@ test("The shared site footer links to the requested Facebook page", () => {
   assert.match(footer, /href="https:\/\/www\.facebook\.com\/profile\.php\?id=61597753920165"/u);
   assert.match(footer, /Selen Éditions sur Facebook/u);
 });
+
+test("The Christmas catalogue shows its table and quote as editorial blocks", () => {
+  const article = articles.find(({ slug }) => slug === "cadeaux-impossibles-formateur-independant");
+  const results = article.sections.map(({ body }) => render(body)).join("");
+  assert.match(results, /<table[^>]*table-fixed[^>]*>/u);
+  assert.match(results, /<th[^>]*scope="col"[^>]*>Niveau<\/th>/u);
+  assert.match(results, /<td[^>]*>Indispensable<\/td>/u);
+  assert.match(results, /<blockquote[^>]*><p[^>]*>Cette adaptation/u);
+  assert.doesNotMatch(results, /\|---\|---\||&gt; Cette adaptation/u);
+});
+
+test("Wide tables get a keyboard-accessible scrolling region without widening the article", () => {
+  const html = render("Avant\n| A | B | C |\n| --- | :---: | --- |\n| un | deux | trois |\nAprès");
+  assert.match(html, /Avant<\/p><div role="region"[^>]*tabindex="0"[^>]*overflow-x-auto/u);
+  assert.match(html, /<\/table><\/div><p[^>]*>Après<\/p>/u);
+});
