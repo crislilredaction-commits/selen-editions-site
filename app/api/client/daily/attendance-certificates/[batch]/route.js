@@ -1,6 +1,6 @@
 import { requireDailyClient } from '@/lib/server/dailyClientWorkspace';
 import { getAdminSupabase } from '@/lib/server/clientNdaAccess';
-import { attestationConsent, fingerprint, makeSignedAttestation, parisDate } from '@/lib/server/daily-attestation-pdf.mjs';
+import { attestationConsent, batchConsent, batchManifest, fingerprint, makeSignedAttestation, makeSignedBatch, parisDate, validateReviewedBatch } from '@/lib/server/daily-attestation-pdf.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -50,7 +50,7 @@ export async function GET(request,context){
   }
   const r=await itemQuery(s,'id,draft,draft_sha,signed_at').order('id').limit(21);
   if(r.error||!r.data?.length||r.data.length>20) return notFound();
-  return reply({date:parisDate(new Date()),consent:attestationConsent,items:r.data.map(d=>({
+  return reply({date:parisDate(new Date()),consent:attestationConsent,batchConsent,items:r.data.map(d=>({
     id:d.id,label:String(d.draft?.label??'Attestation de présence').slice(0,200), city:String(d.draft?.city??'').slice(0,81), sha:d.draft_sha,signed:Boolean(d.signed_at)
   }))});
  }catch{return reply({error:'Attestations indisponibles.'},500);}
@@ -68,6 +68,7 @@ export async function POST(request,context){
     if(size>280000){await reader.cancel();return reply({error:'Signature trop volumineuse.'},413);}parts.push(value);}
   let input;
   try{input=JSON.parse(Buffer.concat(parts).toString('utf8'));}catch{return reply({error:'Requête invalide.'},400);}
+  if(input?.mode==='batch') return await signBatch(s,input);
   if(!input||!uuid.test(input.item??'')) return notFound();
   const r=await itemQuery(s,'id,batch_id,organisation_id,draft_sha,unsigned_pdf_b64,signed_at').eq('id',input.item).maybeSingle();
   if(r.error||!r.data) return notFound();
@@ -83,4 +84,24 @@ export async function POST(request,context){
   if(save.data==='not_found') return notFound();
   return reply({error:'Version modifiée. Actualisez avant de signer.'},409);
  }catch{return reply({error:'Signature non confirmée. Actualisez le dossier pour vérifier son état.'},500);}
+}
+
+async function signBatch(s,input) {
+ const result=await itemQuery(s,'id,batch_id,organisation_id,draft_sha,unsigned_pdf_b64,signed_at,proof').order('id').limit(21);
+ const items=result.data;
+ if(result.error || !items?.length) return notFound();
+ if(!validateReviewedBatch(input,items)) return reply({error:'Le lot a changé. Vérifiez à nouveau tous les PDF.'},409);
+ if(items.some(item=>item.signed_at)){
+  if(items.every(item=>item.signed_at&&item.proof?.batchManifest===batchManifest(items))) return reply({signed:true,count:items.length});
+  return reply({error:'Le lot est déjà partiellement signé. Actualisez pour vérifier son état.'},409);
+ }
+ const signed=await makeSignedBatch({items,input,actorId:s.actor.id});
+ if(signed.error) return reply({error:signed.error},400);
+ const saved=await s.db.rpc('finalize_daily_attestation_batch_signature',{
+  p_batch:s.grant.id,p_actor:s.actor.id,p_email:s.email,p_city:signed.city,p_signed_at:signed.timestamp,p_manifest:signed.manifest,p_items:signed.rows
+ });
+ if(saved.error) return reply({error:'Signature non confirmée. Actualisez le dossier pour vérifier son état.'},500);
+ if(saved.data==='signed') return reply({signed:true,count:items.length});
+ if(saved.data==='not_found') return notFound();
+ return reply({error:'Le lot ou les présences ont changé. Aucun nouveau PDF signé.'},409);
 }
