@@ -54,6 +54,7 @@ export function isDailyPortalResourceVisible(input: {
   }
   if (type !== "organisation_shared") return false;
   const metadata = object(resource.metadata);
+  if (metadata.resource_audience === "learner" && role !== "learner") return false;
   const scope = text(metadata.distribution_scope);
   if (scope === "organisation") return role === "learner" || role === "trainer";
   if (scope === "session") return text(metadata.session_id) === sessionId;
