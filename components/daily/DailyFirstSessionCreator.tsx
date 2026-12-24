@@ -7,7 +7,7 @@ import { assistanceFetch } from "@/components/AgentAssistanceBanner";
 import DailySessionCreationIntro from "@/components/daily/DailySessionCreationIntro";
 import LoadingMascot from "@/components/ui/LoadingMascot";
 
-type Formation = { id: string; title: string; status: string; version: number; modality?: string | null };
+type Formation = { id: string; title: string; status: string; version: number; modality?: string | null; public_registration_enabled?: boolean; public_registration_token?: string | null };
 type Trainer = { id: string; display_name: string; status: string };
 type ScheduleBlock = { date: string; start: string; end: string; note: string };
 
@@ -44,7 +44,7 @@ export default function DailyFirstSessionCreator() {
     })();
   }, [formationId]);
 
-  const selectedFormation = useMemo(() => formations.find((item) => item.id === form.formation_id), [formations, form.formation_id]);
+  const createdFormation = useMemo(() => formations.find((item) => item.id === formationId), [formations, formationId]);
   const company = form.companies[0];
 
   function setStartDate(value: string) {
@@ -65,7 +65,7 @@ export default function DailyFirstSessionCreator() {
   if (loading) return <LoadingMascot message="Sélion prépare la création de session…" />;
 
   return <main style={s.main}>
-    {formationId ? <DailySessionCreationIntro formationTitle={selectedFormation?.title} /> : (
+    {formationId ? <DailySessionCreationIntro formation={createdFormation} /> : (
       <header style={s.card}>
         <h1 className="text-3xl font-bold">Créer une session</h1>
         <p>Choisissez une formation, puis renseignez les dates et les horaires.</p>
