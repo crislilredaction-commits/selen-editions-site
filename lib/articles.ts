@@ -76,7 +76,7 @@ export const articles: Article[] = [
       }
     ],
     "conclusion": "Être passionné par son métier ne signifie pas devoir offrir la moitié de son temps de travail.\n\nVous pouvez être généreux dans votre pédagogie, attentif à vos apprenants et soucieux de la réussite de vos clients tout en construisant une activité économiquement viable.\n\nPour 2027, souhaitez-vous moins d'administratif, davantage de pédagogie et des tarifs qui tiennent enfin compte de votre véritable investissement.\n\nVotre passion mérite mieux qu'un découvert bancaire.",
-    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA, en attente de validation humaine."
+    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Lil le 29 décembre 2026."
   },
   {
     "slug": "reactiver-acquis-entre-seances-formation",
