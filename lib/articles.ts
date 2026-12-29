@@ -6,6 +6,7 @@ export type ArticleCategory =
 export type ArticleSection = {
   title: string;
   body: string;
+  widget?: "profitability";
 };
 
 export type Article = {
@@ -32,6 +33,51 @@ export type Article = {
 // Champs à gérer : titre, slug, catégorie, résumé, contenu, GIF/image, statut brouillon/publié,
 // date de publication, mise à la une.
 export const articles: Article[] = [
+  {
+    "slug": "formateur-independant-rentabilite-2027",
+    "title": "Formateurs indépendants : et si votre bonne résolution pour 2027 était d'arrêter de travailler gratuitement ?",
+    "category": "Gestion quotidienne",
+    "excerpt": "Découvrez comment calculer votre véritable taux horaire, valoriser votre travail invisible et améliorer la rentabilité de vos formations en 2027.",
+    "publishedAt": "2026-12-29",
+    "coverImage": "/plum.png",
+    "coverAlt": "Plume de la Gazette Selen sur parchemin",
+    "featured": true,
+    "readingTime": "6 min",
+    "introduction": "Vous facturez sept heures de formation.\n\nMais entre la préparation pédagogique, les échanges avec le client, les adaptations du programme, les documents administratifs et les évaluations, vous en travaillez quinze.\n\nFélicitations ! Vous venez d'inventer une promotion commerciale dont même votre client ignore l'existence.\n\nÀ quelques jours de 2027, il est temps de s'intéresser à ces heures invisibles qui grignotent votre rentabilité.",
+    "sections": [
+      {
+        "title": "1. Le véritable prix d'une journée de formation",
+        "body": "Prenons l'exemple fictif d'un formateur indépendant facturant sa journée 600 €.\n\n| Activité | Temps consacré |\n|---|---:|\n| Animation | 7 h |\n| Préparation pédagogique | 3 h |\n| Gestion administrative | 1 h 30 |\n| Échanges avec le client | 1 h |\n| Évaluations et suivi | 1 h 30 |\n| Déplacements | 1 h |\n| **Total** | **15 h** |\n\n**Taux horaire apparent : 85,71 € (600 € ÷ 7 h).**\n\n**Taux horaire réel : 40 € (600 € ÷ 15 h).**\n\nRépartition du temps : 47 % d'animation, 53 % d'autres tâches.\n\nEt ces 40 € ne constituent pas un revenu net : il reste encore les cotisations, les frais professionnels et les éventuelles autres charges.\n\nVotre tarif journalier n'est donc pas nécessairement mauvais. C'est peut-être simplement votre manière de le calculer qui mérite une petite intervention chirurgicale."
+      },
+      {
+        "title": "2. Identifiez vos vampires chronophages",
+        "body": "Pendant vos trois prochaines formations, chronométrez toutes les tâches liées à chaque prestation.\n\nMême le petit mail de cinq minutes. Même la modification de dernière minute. Même le document que vous avez dû renvoyer trois fois parce que quelqu'un ne retrouvait plus sa boîte de réception.\n\nClassez ensuite ces tâches en quatre catégories :\n\n- **La pédagogie :** conception, adaptation, animation et évaluation.\n- **L'administratif :** conventions, convocations, émargements et attestations.\n- **Le commercial :** devis, rendez-vous, négociations et relances.\n- **La logistique :** déplacements, installation et préparation du matériel.\n\nVous disposerez enfin d'une vision concrète de ce que vous coûte une prestation."
+      },
+      {
+        "title": "3. Arrêtez de réinventer la roue à chaque session",
+        "body": "Personnaliser une formation ne signifie pas repartir systématiquement d'une page blanche.\n\nConstituez progressivement votre propre bibliothèque de ressources : études de cas, exercices modulables, modèles de documents, grilles d'évaluation et activités pédagogiques.\n\nL'objectif n'est pas de standardiser vos apprenants, mais de standardiser ce qui peut l'être pour consacrer davantage de temps à leurs véritables besoins.\n\nUne ressource pédagogique bien conçue doit pouvoir être adaptée sans nécessiter trois heures de bricolage numérique."
+      },
+      {
+        "title": "4. Attention aux formations fractionnées",
+        "body": "Une entreprise vous commande trois journées de formation réparties sur six semaines afin de préserver la disponibilité de ses salariés.\n\nSur le papier, cela représente trois jours de prestation.\n\nDans la réalité, cela peut également représenter trois déplacements, plusieurs reprises de contact, des ajustements pédagogiques intermédiaires et davantage de suivi.\n\nIntégrez ces contraintes dans votre chiffrage initial.\n\nUne formation fractionnée peut présenter de véritables avantages pédagogiques et organisationnels. Encore faut-il que son organisation ne repose pas entièrement sur votre temps offert."
+      },
+      {
+        "title": "5. Calculez votre seuil de rentabilité",
+        "body": "Avant de fixer votre prochain tarif, estimez votre temps de travail total et définissez un objectif de chiffre d'affaires horaire cohérent avec vos charges et vos besoins.\n\nLa formule simplifiée est la suivante :\n\n**Tarif minimal estimé = temps total × objectif horaire + frais directs non inclus dans cet objectif.**\n\nPrenons un objectif fictif de 50 € de chiffre d'affaires par heure travaillée, quinze heures de travail et 40 € de frais directs supplémentaires.\n\nLe tarif minimal estimé serait alors de **790 €**.\n\nCe calcul ne constitue pas un tarif universel. Il vous donne simplement une base de réflexion avant de négocier.",
+        "widget": "profitability"
+      },
+      {
+        "title": "6. Automatisez ce qui n'a pas besoin de votre talent",
+        "body": "Votre expertise réside dans votre capacité à transmettre des connaissances, à accompagner vos apprenants et à adapter votre pédagogie.\n\nPas dans votre capacité à recopier dix fois le même nom dans dix documents différents.\n\nLa génération de documents, les rappels, le suivi des dossiers et la centralisation des informations sont autant de pistes d'optimisation.\n\nL'automatisation ne doit cependant pas supprimer les contrôles humains nécessaires ni compromettre la qualité de votre accompagnement.\n\nC'est précisément dans cet esprit que Selen Éditions développe ses outils de gestion administrative pour les professionnels de la formation.\n\nMoins de ressaisie, davantage de pédagogie."
+      },
+      {
+        "title": "7. Votre défi pour janvier 2027",
+        "body": "Oubliez les vingt bonnes résolutions que vous aurez abandonnées avant le 15 janvier.\n\nCommencez simplement par mesurer le temps réel consacré à vos prestations.\n\n**Ma checklist de rentrée professionnelle**\n\n- Chronométrer trois prestations complètes.\n- Calculer mon taux horaire réel.\n- Identifier mes tâches répétitives.\n- Créer trois modèles réutilisables.\n- Revoir mes tarifs et mes frais.\n- Automatiser une tâche administrative."
+      }
+    ],
+    "conclusion": "Être passionné par son métier ne signifie pas devoir offrir la moitié de son temps de travail.\n\nVous pouvez être généreux dans votre pédagogie, attentif à vos apprenants et soucieux de la réussite de vos clients tout en construisant une activité économiquement viable.\n\nPour 2027, souhaitez-vous moins d'administratif, davantage de pédagogie et des tarifs qui tiennent enfin compte de votre véritable investissement.\n\nVotre passion mérite mieux qu'un découvert bancaire.",
+    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Lil le 29 décembre 2026."
+  },
   {
     "slug": "reactiver-acquis-entre-seances-formation",
     "title": "« On avait déjà vu ça ? » Comment éviter que vos apprenants oublient tout entre deux journées de formation",

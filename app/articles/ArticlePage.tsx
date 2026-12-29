@@ -8,6 +8,7 @@ import {
 } from "@/lib/articles";
 import Link from "next/link";
 import GazetteProse from "./GazetteProse";
+import ProfitabilityCalculator from "./ProfitabilityCalculator";
 
 type ArticlePageProps = {
   article: Article;
@@ -75,7 +76,7 @@ export default function ArticlePage({ article }: ArticlePageProps) {
             </div>
 
           <div className="space-y-8">
-            {article.sections.map(({ title, body }) => (
+            {article.sections.map(({ title, body, widget }) => (
               <section
                 key={title}
                 className="border-b border-[#b28a62]/25 pb-8 last:border-b-0 last:pb-0"
@@ -85,6 +86,7 @@ export default function ArticlePage({ article }: ArticlePageProps) {
                 </h2>
 
                 <GazetteProse text={body} className="mt-4 leading-7 md:leading-8 text-[#5a4031]" />
+                {widget === "profitability" ? <ProfitabilityCalculator /> : null}
               </section>
             ))}
 
