@@ -1,6 +1,6 @@
 import { requireDailyClient } from '@/lib/server/dailyClientWorkspace';
 import { getAdminSupabase } from '@/lib/server/clientNdaAccess';
-import { attestationConsent, batchConsent, batchManifest, fingerprint, makeSignedAttestation, makeSignedBatch, parisDate, validateReviewedBatch } from '@/lib/server/daily-attestation-pdf.mjs';
+import { attestationConsent, batchConsent, batchManifest, fingerprint, makeSignedAttestation, makeSignedBatch, parisDate, validateBatchApproval } from '@/lib/server/daily-attestation-pdf.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -90,7 +90,7 @@ async function signBatch(s,input) {
  const result=await itemQuery(s,'id,batch_id,organisation_id,draft_sha,unsigned_pdf_b64,signed_at,proof').order('id').limit(21);
  const items=result.data;
  if(result.error || !items?.length) return notFound();
- if(!validateReviewedBatch(input,items)) return reply({error:'Le lot a changé. Vérifiez à nouveau tous les PDF.'},409);
+ if(!validateBatchApproval(input,items)) return reply({error:'Le lot ou la confirmation a changé. Actualisez la page avant de signer.'},409);
  if(items.some(item=>item.signed_at)){
   if(items.every(item=>item.signed_at&&item.proof?.batchManifest===batchManifest(items))) return reply({signed:true,count:items.length});
   return reply({error:'Le lot est déjà partiellement signé. Actualisez pour vérifier son état.'},409);
