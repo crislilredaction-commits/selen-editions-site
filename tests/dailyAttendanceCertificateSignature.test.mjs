@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 import { PNG } from 'pngjs';
-import { makeSignedAttestation,makeSignedBatch,validateReviewedBatch,batchManifest,batchConsent,fingerprint,parisDate } from '../lib/server/daily-attestation-pdf.mjs';
+import { makeSignedAttestation,makeSignedBatch,validateBatchApproval,batchManifest,batchConsent,fingerprint,parisDate } from '../lib/server/daily-attestation-pdf.mjs';
 const a='10000000-0000-4000-8000-000000000001',o='10000000-0000-4000-8000-000000000002',g='10000000-0000-4000-8000-000000000003',i='10000000-0000-4000-8000-000000000004',s='10000000-0000-4000-8000-000000000005',e='10000000-0000-4000-8000-000000000006',a2='10000000-0000-4000-8000-000000000007';
 const email='signataire@example.invalid';
 async function fixture(label='Document fictif - aucun dossier client',id=i){
@@ -33,9 +33,9 @@ for(const [title,mutate] of [
 async function groupFixture(count=2){
  const fixtures=await Promise.all(Array.from({length:count},(_,i)=>fixture('Fictif numéro '+i,'20000000-0000-4000-8000-'+String(i).padStart(12,'0'))));
  const {now,actorId,input}=fixtures[0],items=fixtures.map(f=>f.item);
- return {items,now,actorId,input:{...input,items:items.map(x=>({id:x.id,draft_sha:x.draft_sha}))}};
+ return {items,now,actorId,input:{date:input.date,city:input.city,signature:input.signature,consent:true,consentText:batchConsent,items:items.map(x=>({id:x.id,draft_sha:x.draft_sha}))}};
 }
-test('batch: one trace, exact documented review and separate flattened PDFs, also at documented 20-document cap',async()=>{
+test('batch: one trace, one explicit approval without opening any PDF and separate flattened PDFs, also at documented 20-document cap',async()=>{
  const group=await groupFixture(20),result=await makeSignedBatch(group);
  assert.equal(result.rows.length,20);
  assert.equal(result.manifest,batchManifest([...group.items].reverse()));
@@ -51,13 +51,14 @@ test('batch: one trace, exact documented review and separate flattened PDFs, als
 });
 for(const [title,mutate] of [
  ['a missing file',group=>group.input.items.pop()],
- ['a duplicated review',group=>group.input.items[1]=group.input.items[0]],
+ ['a duplicated document',group=>group.input.items[1]=group.input.items[0]],
  ['an out-of-batch id',group=>{group.input.items[1].id='99900000-0000-4000-8000-000000000001';}],
  ['a stale fingerprint',group=>{group.input.items[1].draft_sha='0'.repeat(64);}],
- ['no approval',group=>{group.input.consent=false;}]
+ ['no approval',group=>{group.input.consent=false;}],
+ ['outdated consent text',group=>{group.input.consentText='ancien texte';}]
 ]) test('batch refuses '+title,async()=>{
  const group=await groupFixture();mutate(group);
- assert.equal(validateReviewedBatch(group.input,group.items),false);
+ assert.equal(validateBatchApproval(group.input,group.items),false);
  assert.ok((await makeSignedBatch(group)).error);
 });
 test('batch returns no PDFs when a later source PDF does not match the reviewed manifest',async()=>{

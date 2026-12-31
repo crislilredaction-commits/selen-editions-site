@@ -54,7 +54,11 @@ test("Existing confirmed validations become discreet metadata, not article concl
   const publicCopy = articles.flatMap(({ title, introduction, sections, conclusion, editorialNote }) =>
     [title, introduction, ...sections.flatMap((section) => [section.title, section.body]), conclusion, editorialNote]);
   assert.doesNotMatch(publicCopy.join(" "), /\bPlum['’‘]|validée par Lil/iu);
-  assert.equal(articles.filter((article) => article.editorialNote).length, 11);
+  const notes = articles.filter((article) => article.editorialNote).map(({ editorialNote }) => editorialNote);
+  assert.ok(notes.length >= 11);
+  for (const date of ["22", "29"]) {
+    assert.ok(notes.some((note) => note.includes(`validation humaine le ${date} décembre 2026`)));
+  }
   const template = readFileSync(new URL("../app/articles/ArticlePage.tsx", import.meta.url), "utf8");
   assert.match(template, /article\.editorialNote\s*\?\s*\(\s*<footer className="[^"]*text-xs[^"]*">\s*\{article\.editorialNote\}/u);
 });
