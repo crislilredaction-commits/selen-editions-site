@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 export default function ApplicationSignature({
   consentText,
+  confirmWithSubmit = false,
   consent,
   onConsentChange,
   onSignatureChange,
@@ -11,6 +12,7 @@ export default function ApplicationSignature({
   ariaLabel = "Zone de signature du dossier de candidature",
 }: {
   consentText: string;
+  confirmWithSubmit?: boolean;
   consent: boolean;
   onConsentChange: (value: boolean) => void;
   onSignatureChange: (value: string) => void;
@@ -91,10 +93,10 @@ export default function ApplicationSignature({
         <h3 style={styles.title}>{title}</h3>
         <p style={styles.muted}>Signez directement avec votre doigt ou votre souris. La signature et l&apos;heure d&apos;envoi seront conservées avec vos réponses.</p>
       </div>
-      <label style={styles.check}>
+      {!confirmWithSubmit && <label style={styles.check}>
         <input type="checkbox" checked={consent} onChange={(event) => onConsentChange(event.target.checked)} />
         <span>{consentText || "Je certifie l'exactitude des informations renseignées dans ce dossier de candidature."}</span>
-      </label>
+      </label>}
       <canvas
         ref={canvasRef}
         aria-label={ariaLabel}
