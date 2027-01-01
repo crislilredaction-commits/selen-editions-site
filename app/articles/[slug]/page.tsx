@@ -27,7 +27,7 @@ export async function generateMetadata({
   params,
 }: ArticleRouteProps): Promise<Metadata> {
   const article = await getPublishedArticle(params);
-  return { title: article.title, description: article.excerpt };
+  return { title: article.seoTitle ?? article.title, description: article.excerpt };
 }
 
 export default async function GazetteArticlePage({ params }: ArticleRouteProps) {
