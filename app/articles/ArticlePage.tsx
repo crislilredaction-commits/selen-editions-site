@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import GazetteProse from "./GazetteProse";
 import ProfitabilityCalculator from "./ProfitabilityCalculator";
+import FormateurSurvivalGame from "./FormateurSurvivalGame";
 
 type ArticlePageProps = {
   article: Article;
@@ -87,6 +88,7 @@ export default function ArticlePage({ article }: ArticlePageProps) {
 
                 <GazetteProse text={body} className="mt-4 leading-7 md:leading-8 text-[#5a4031]" />
                 {widget === "profitability" ? <ProfitabilityCalculator /> : null}
+                {widget === "survival" ? <FormateurSurvivalGame /> : null}
               </section>
             ))}
 

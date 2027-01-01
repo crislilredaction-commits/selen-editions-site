@@ -1,4 +1,5 @@
 export type ArticleCategory =
+  | "Pédagogie"
   | "Qualiopi"
   | "Gestion quotidienne"
   | "Vision Selen";
@@ -6,12 +7,13 @@ export type ArticleCategory =
 export type ArticleSection = {
   title: string;
   body: string;
-  widget?: "profitability";
+  widget?: "profitability" | "survival";
 };
 
 export type Article = {
   slug: string;
   title: string;
+  seoTitle?: string;
   category: ArticleCategory;
   excerpt: string;
   publishedAt: string;
@@ -33,6 +35,48 @@ export type Article = {
 // Champs à gérer : titre, slug, catégorie, résumé, contenu, GIF/image, statut brouillon/publié,
 // date de publication, mise à la une.
 export const articles: Article[] = [
+  {
+    "slug": "jeu-survie-formateur-imprevus-pedagogiques",
+    "seoTitle": "Formateur indépendant : le jeu de survie pédagogique",
+    "title": "Formateur contre le reste du monde : survivrez-vous à votre première journée de formation ?",
+    "category": "Pédagogie",
+    "excerpt": "Testez vos réflexes de formateur avec notre mini-jeu interactif et découvrez comment gérer les imprévus d'une formation professionnelle.",
+    "publishedAt": "2027-01-01",
+    "coverImage": "/plum.png",
+    "coverAlt": "Plume de la Gazette Selen sur parchemin",
+    "featured": true,
+    "readingTime": "7 min",
+    "introduction": "*Une aventure pédagogique dont vous êtes le héros. Ou la victime. Cela dépendra essentiellement de vos décisions.*\n\nIl est 8 h 45.\n\nVous avez préparé votre formation avec amour. Votre présentation est impeccable, vos exercices sont prêts et votre café est encore chaud.\n\nVous avez même pris une bonne résolution pour 2027 : ne plus vous laisser déborder.\n\nC'est adorable.\n\nCar dans quinze minutes, la réalité va entrer dans votre salle de formation, s'asseoir au premier rang et entreprendre méthodiquement de démolir votre programme.\n\nBienvenue dans la vie merveilleusement imprévisible des formateurs professionnels.",
+    "sections": [
+      {
+        "title": "À vous de jouer !",
+        "body": "Vous animez une formation de sept heures auprès de huit salariés d'une entreprise. Votre mission : atteindre vos objectifs pédagogiques malgré les imprévus, sans sacrifier votre santé mentale ni transformer votre salle en tribunal.\n\nSix situations. Trois choix à chaque étape. Un bilan personnalisé.",
+        "widget": "survival"
+      },
+      {
+        "title": "1. Votre programme n'est pas gravé dans le marbre",
+        "body": "Un bon formateur prépare sa journée. Un formateur expérimenté prépare également la possibilité que cette journée ne ressemble absolument pas à ce qu'il avait prévu.\n\nL'adaptation pédagogique ne consiste pas à improviser n'importe quoi. Elle consiste à modifier le chemin tout en conservant la destination.\n\nPréparez vos séquences avec trois niveaux d'activités :\n\n- **L'essentiel :** ce que chaque participant doit apprendre.\n- **L'approfondissement :** des exercices supplémentaires pour les plus avancés.\n- **Le secours :** une autre manière d'aborder une notion lorsque la première ne fonctionne pas.\n\nVous éviterez ainsi de devoir inventer une activité sous le regard de huit personnes qui attendent manifestement un miracle."
+      },
+      {
+        "title": "2. Constituez votre kit de survie pédagogique",
+        "body": "La technologie est merveilleuse. Jusqu'au moment où elle détecte que vous avez réellement besoin d'elle.\n\nAvant chaque intervention, préparez un petit kit utilisable sans connexion Internet ni vidéoprojecteur.\n\n| Matériel de secours | Utilité |\n|---|---|\n| Déroulé pédagogique imprimé | Conserver le fil conducteur |\n| Études de cas sur papier | Maintenir les activités pratiques |\n| Feutres et feuilles | Expliquer et schématiser |\n| Supports disponibles hors ligne | Pallier une panne de connexion |\n| Documents administratifs vierges | Assurer la continuité du suivi |\n| Exercices complémentaires | Gérer les écarts de rythme |\n\nCe kit n'a pas besoin de remplir une remorque. Une pochette bien organisée suffit souvent."
+      },
+      {
+        "title": "3. Ne confondez pas animation et spectacle",
+        "body": "Vous n'avez pas besoin d'être humoriste, magicien, présentateur télévisé et animateur de mariage pour maintenir l'attention de vos apprenants.\n\nVous avez surtout besoin de leur donner quelque chose à faire.\n\nEssayez la méthode des trois temps :\n\n**J'explique → Vous essayez → Nous analysons.**\n\nPar exemple, dans une formation à la relation client, plutôt que de présenter vingt diapositives sur la gestion des réclamations, expliquez une méthode, proposez une simulation et analysez collectivement les réponses. Vos apprenants deviennent acteurs de la formation. Et vous pouvez enfin respirer entre deux phrases."
+      },
+      {
+        "title": "4. Préparez aussi les imprévus entre deux journées",
+        "body": "Votre formation se déroule sur trois journées réparties sur un mois, parce que l'entreprise ne peut pas mobiliser tous ses salariés simultanément pendant plusieurs jours.\n\nEntre-temps, les participants reprennent leur activité professionnelle. Certains expérimentent vos méthodes, d'autres rencontrent des difficultés. Profitez de cette organisation pour proposer une petite mission de terrain : tester une méthode, observer une situation professionnelle ou relever une difficulté à analyser ensemble lors de la prochaine rencontre. L'intervalle entre deux modules devient ainsi une occasion d'appliquer les acquis, plutôt qu'une simple interruption."
+      },
+      {
+        "title": "5. Faites votre propre débriefing",
+        "body": "À la fin de chaque journée, consacrez cinq minutes à répondre à quatre questions :\n\n- Qu'est-ce qui a réellement fonctionné ?\n- Quel imprévu m'a fait perdre du temps ?\n- Quelles difficultés les participants ont-ils rencontrées ?\n- Que vais-je modifier pour ma prochaine intervention ?\n\nConservez ces réponses dans un carnet d'expérience professionnelle. Au fil des sessions, vous constituerez une véritable bibliothèque de solutions issues de votre pratique. C'est infiniment plus utile que de collectionner des méthodes pédagogiques que vous n'utiliserez jamais."
+      }
+    ],
+    "conclusion": "Pour cette nouvelle année, nous ne vous souhaitons pas des formations parfaites.\n\nNous vous souhaitons des apprenants curieux, des exercices qui fonctionnent, des imprévus surmontables, des clients compréhensifs et des vidéoprojecteurs coopératifs. Nous vous souhaitons surtout de prendre plaisir à transmettre, sans considérer chaque difficulté comme un échec personnel.\n\nCar être un bon formateur, ce n'est pas empêcher les imprévus de se produire.\n\n**C'est savoir quoi en faire lorsqu'ils arrivent.**\n\nBelle année 2027 à toutes et à tous !",
+    "editorialNote": "Transparence éditoriale : article préparé avec assistance IA, publication expressément validée par Lil le 1er janvier 2027."
+  },
   {
     "slug": "formateur-independant-rentabilite-2027",
     "title": "Formateurs indépendants : et si votre bonne résolution pour 2027 était d'arrêter de travailler gratuitement ?",
@@ -1191,6 +1235,7 @@ export const articles: Article[] = [
 ];
 
 export const articleCategories: ArticleCategory[] = [
+  "Pédagogie",
   "Qualiopi",
   "Gestion quotidienne",
   "Vision Selen",
