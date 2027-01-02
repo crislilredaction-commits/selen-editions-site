@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { assistanceFetch } from "@/components/AgentAssistanceBanner";
+import DailyPrivateFormationCorrections from "@/components/daily/DailyPrivateFormationCorrections";
+import { readDailyAssessmentGuide } from "@/lib/dailyFormationGuide";
 
 type QuestionType = "single_choice" | "multiple_choice" | "free_text";
 type Question = {
@@ -41,6 +43,7 @@ function newQuestion(index: number): Question {
 export default function LearningAssessmentBuilderPage() {
   const [formations, setFormations] = useState<Formation[]>([]);
   const [formationId, setFormationId] = useState("");
+  const [guide, setGuide] = useState<ReturnType<typeof readDailyAssessmentGuide> | null>(null);
   const [mode, setMode] = useState<"external" | "selen_quiz">("external");
   const [instructions, setInstructions] = useState("");
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -64,7 +67,12 @@ export default function LearningAssessmentBuilderPage() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const requested = readDailyAssessmentGuide(window.location.search);
+    setGuide(requested);
+    setFormationId(requested.formationId);
+    void load();
+  }, [load]);
 
   const selected = useMemo(() => formations.find((formation) => formation.id === formationId) ?? null, [formations, formationId]);
 
@@ -75,10 +83,10 @@ export default function LearningAssessmentBuilderPage() {
       setQuestions([]);
       return;
     }
-    setMode(selected.learning_assessment_mode ?? "external");
+    setMode(guide?.formationId === selected.id && guide.mode ? guide.mode : selected.learning_assessment_mode ?? "external");
     setInstructions(selected.learning_assessment_instructions ?? "");
     setQuestions((selected.learning_assessment_questions ?? []).map((question, index) => ({ ...question, order: index + 1 })));
-  }, [selected]);
+  }, [guide, selected]);
 
   function updateQuestion(index: number, patch: Partial<Question>) {
     setQuestions((current) => current.map((question, i) => i === index ? { ...question, ...patch, order: i + 1 } : question));
@@ -131,6 +139,7 @@ export default function LearningAssessmentBuilderPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error ?? "Enregistrement impossible.");
       setMessage("Évaluation enregistrée dans une nouvelle version de la formation.");
+      setGuide(null);
       await load();
       if (data.formation?.id) setFormationId(data.formation.id);
     } catch (cause) {
@@ -156,7 +165,7 @@ export default function LearningAssessmentBuilderPage() {
       <section style={{ border: "1px solid #d8b989", background: "#fffaf0", padding: "1.2rem", display: "grid", gap: "1rem" }}>
         <label style={{ display: "grid", gap: ".4rem", fontWeight: 700 }}>
           Formation
-          <select value={formationId} onChange={(event) => setFormationId(event.target.value)} disabled={loading} style={{ padding: ".75rem", border: "1px solid #d8b989", background: "white" }}>
+          <select value={formationId} onChange={(event) => { setGuide(null); setFormationId(event.target.value); }} disabled={loading} style={{ padding: ".75rem", border: "1px solid #d8b989", background: "white" }}>
             <option value="">Choisir une formation</option>
             {formations.map((formation) => <option key={formation.id} value={formation.id}>{formation.title} · v{formation.version}</option>)}
           </select>
@@ -236,6 +245,7 @@ export default function LearningAssessmentBuilderPage() {
           </button>
         </> : null}
       </section>
+      {selected ? <DailyPrivateFormationCorrections key={selected.id} formationId={selected.id} /> : null}
     </main>
   );
 }

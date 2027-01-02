@@ -31,7 +31,7 @@ async function freePort() {
 
 const chrome=browserPath();
 test("Chrome mobile : deux signatures au doigt, tracé et liste masqués entre apprenants",{
-  timeout: 95000, skip: !chrome && process.env.GITHUB_ACTIONS!=="true" ? "Chromium non installé hors CI" : false,
+  timeout: 125000, skip: !chrome && process.env.GITHUB_ACTIONS!=="true" ? "Chromium non installé hors CI" : false,
 },async()=>{
   assert.ok(chrome,"Le runner doit fournir Chrome pour la recette tactile");
   const root=await mkdtemp(join(tmpdir(),"selen-touch-test-"));
@@ -66,10 +66,18 @@ test("Chrome mobile : deux signatures au doigt, tracé et liste masqués entre a
       {cwd:root,env:{PATH:process.env.PATH,HOME:root,NEXT_TELEMETRY_DISABLED:"1"},stdio:"ignore"});
     cleanup.push(()=>next.kill());
     await waitFor(async()=>{const r=await fetch(origin,{signal:AbortSignal.timeout(2000)});return r.ok;},"démarrage de la page fictive",45000);
+    let chromeLogs="";
     const child=spawn(chrome,["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking",
-      "--remote-debugging-address=127.0.0.1","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
+      "--remote-debugging-address=127.0.0.1","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:["ignore","ignore","pipe"]});
+    child.stderr.on("data", chunk=>{chromeLogs=(chromeLogs+chunk).slice(-1800);});
+    child.on("error", err=>{chromeLogs=`${err.message}\n${chromeLogs}`;});
     cleanup.push(()=>child.kill());
-    const cdpPort=await waitFor(async()=>(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0],"démarrage du navigateur",10000);
+    const cdpPort=await waitFor(async()=>{
+      if(child.exitCode!==null) throw Error(`Chrome a quitté (${child.exitCode})`);
+      return (await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];
+    },"démarrage du navigateur",30000).catch(err=>{
+      throw Error(`${err.message}; sortie ${child.exitCode ?? "en cours"}\n${chromeLogs}`,{cause:err});
+    });
     const tabs=await (await fetch("http://127.0.0.1:"+cdpPort+"/json/list")).json();
     const ws=new WebSocket(tabs.find(t=>t.type==="page").webSocketDebuggerUrl);
     cleanup.push(()=>ws.close());

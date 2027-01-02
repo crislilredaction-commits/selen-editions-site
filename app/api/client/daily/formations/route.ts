@@ -371,6 +371,7 @@ export async function DELETE(req: Request) {
   if (registrationError) return NextResponse.json({ error: "Impossible de vérifier les demandes d’inscription de cette formation. Aucune suppression n’a été effectuée." }, { status: 500 });
   if ((registrationRequests ?? []).length) return NextResponse.json({ error: "Suppression impossible : cette formation possède des demandes d’inscription. L’historique doit être conservé.", deletionBlocked: true, canArchive: true }, { status: 409 });
   const { error } = await context.admin.from("daily_formations").delete().eq("id", id).eq("organisation_id", context.organisationId);
+  if (error?.code === "23503" && error.message.includes("daily_private_formation_corrections")) return NextResponse.json({ error: "Cette formation conserve des corrigés privés. Archivez-la au lieu de la supprimer.", deletionBlocked: true, canArchive: true }, { status: 409 });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (context.assisted && context.assistance) await logAgentAssistanceAction({ supabase: context.admin, req, assistance: context.assistance, action: "daily_formation_delete", actionLabel: "Suppression d’une formation vierge par Studio pour le client", oldState: { id: existing.id, title: existing.title, status: existing.status }, newState: null });
   return NextResponse.json({ ok: true, deleted: true, assistanceMode: context.assisted });
