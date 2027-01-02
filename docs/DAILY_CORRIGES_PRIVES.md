@@ -1,0 +1,8 @@
+# Corrigés privés par version de formation
+
+Le lien « Déposer les deux corrigés privés » sur la confirmation ouvre la configuration de la formation. L’éditeur d’évaluation permet de déposer, remplacer et télécharger séparément le PDF de positionnement et celui de l’évaluation finale. Les questions et les preuves des apprenants ne changent pas.
+
+- Accès par compte personnel disposant actuellement du droit Daily de gérer les formations dans l’organisme concerné. Ni délégation Studio, ni droit ouvert aux formateurs à partir de la seule affectation à une session. Un futur accès formateur/agent devra autoriser et tracer explicitement le rôle prévu.
+- Le stockage de petits PDF est isolé dans une table dédiée (PDF 2 Mo maximum, pas d’URL publique ou signée, pas de dépôt dans le référentiel de documents publiables). L’API renvoie uniquement le statut de dépôt pour la liste ; le téléchargement authentifié est une pièce jointe non mise en cache. Ne stocker ici ni document candidat, ni preuve d’un apprenant.
+- Chaque dépôt est attaché à une version précise, sans copie automatique vers une nouvelle version ni une duplication. Enregistrer l’évaluation avant de joindre les références de la version courante. L’archivage préserve les fichiers ; une formation ayant des corrigés ne peut pas être supprimée en passant par les dépendances.
+- Déploiement hors périmètre : installer et vérifier la migration dans un environnement de recette isolé, puis vérifier un dépôt et un téléchargement par type sur compte OF et les refus sur des comptes apprenant, employeur et autre OF. Vérifier également l’accès aux fichiers archivés si un besoin de conservation métier exige une nouvelle interface. Aucun changement de production ni envoi dans ce lot.
