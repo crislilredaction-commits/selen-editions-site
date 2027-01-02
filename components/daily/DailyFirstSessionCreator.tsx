@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { assistanceFetch } from "@/components/AgentAssistanceBanner";
+import DailyFirstSessionResources from "@/components/daily/DailyFirstSessionResources";
 import DailySessionCreationIntro from "@/components/daily/DailySessionCreationIntro";
 import LoadingMascot from "@/components/ui/LoadingMascot";
 
@@ -20,6 +21,8 @@ export default function DailyFirstSessionCreator() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [savedSession, setSavedSession] = useState<{ id: string; warning?: string } | null>(null);
+  const sessionsHref = formationId ? "/client/daily/sessions" : "/client/daily/sessions?vue=liste";
   const [form, setForm] = useState({
     formation_id: formationId, internal_reference: "", max_participants: "", modality: "presentiel", distance_mode: "synchrone",
     blended_elearning_periods: "", blended_in_person_days: "", start_date: "", end_date: "", schedule_blocks: [{ date: "", start: "09:00", end: "17:00", note: "" }] as ScheduleBlock[],
@@ -57,12 +60,19 @@ export default function DailyFirstSessionCreator() {
       const response = await assistanceFetch("/api/client/daily/sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error ?? "Création de la session impossible.");
-      router.push(formationId ? "/client/daily/sessions" : "/client/daily/sessions?vue=liste"); router.refresh();
+      if (!data.assistanceMode && typeof data.session?.id === "string" && data.session.id) {
+        setSavedSession({ id: data.session.id, warning: typeof data.validationWarning === "string" ? data.validationWarning : undefined });
+      } else {
+        router.push(sessionsHref); router.refresh();
+      }
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Création impossible."); }
     finally { setSaving(false); }
   }
 
   if (loading) return <LoadingMascot message="Sélion prépare la création de session…" />;
+  if (savedSession) return <main style={s.main}>
+    <DailyFirstSessionResources sessionId={savedSession.id} sessionsHref={sessionsHref} validationWarning={savedSession.warning} />
+  </main>;
 
   return <main style={s.main}>
     {formationId ? <DailySessionCreationIntro formationTitle={selectedFormation?.title} /> : (
@@ -92,6 +102,7 @@ export default function DailyFirstSessionCreator() {
 
       <section style={s.section}><h2 style={s.h2}>Formateur(s)</h2><div style={s.checks}>{trainers.map((trainer) => <label key={trainer.id} style={s.check}><input type="checkbox" checked={form.trainer_ids.includes(trainer.id)} onChange={(e) => setForm((current) => ({ ...current, trainer_ids: e.target.checked ? [...current.trainer_ids, trainer.id] : current.trainer_ids.filter((id) => id !== trainer.id) }))} />{trainer.display_name}</label>)}{trainers.length === 0 ? <p style={s.muted}>Vous pourrez associer un formateur plus tard.</p> : null}</div></section>
 
+      <p style={s.muted}>Après l’enregistrement, vous pourrez déposer les fichiers à partager et choisir leur date de disponibilité.</p>
       <div style={s.actions}><button type="submit" disabled={saving} style={s.primary}>{saving ? "Création…" : "Créer la session"}</button><button type="button" style={s.secondary} onClick={() => router.push("/client/daily/formations")}>Créer plus tard</button></div>
     </form>
   </main>;
